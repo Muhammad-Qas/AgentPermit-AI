@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "AgentPermit Guard",
+  "version": "0.1.0",
+  "description": "Check selected text for governance cues after an explicit scan.",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AgentPermit Guard"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  }
+}

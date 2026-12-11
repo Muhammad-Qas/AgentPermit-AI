@@ -1,0 +1,95 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const extension = path.join(__dirname, "../extensions/guard");
+const code = fs.readFileSync(path.join(extension, "inspect.js"), "utf8");
+
+function inspect(text, { editable = false, crossing = false } = {}) {
+  const element = {
+    nodeType: 1,
+    closest: () => editable,
+    querySelectorAll: () => (crossing ? [{}] : []),
+  };
+  return vm.runInNewContext(code, {
+    location: { protocol: "https:" },
+    Node: { ELEMENT_NODE: 1 },
+    window: {
+      getSelection: () => ({
+        isCollapsed: !text,
+        rangeCount: 1,
+        getRangeAt: () => ({
+          commonAncestorContainer: element,
+          intersectsNode: () => crossing,
+        }),
+        toString: () => {
+          assert.ok(!editable && !crossing);
+          return text;
+        },
+      }),
+    },
+  });
+}
+test("Guard requests temporary tab access and has no automatic entry point", () => {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(extension, "manifest.json")),
+  );
+  assert.equal(manifest.manifest_version, 3);
+  assert.deepEqual(manifest.permissions, ["activeTab", "scripting"]);
+  for (const key of ["background", "content_scripts", "host_permissions"])
+    assert.equal(manifest[key], undefined);
+});
+test("Guard inspects a bounded selection and returns only indicators", () => {
+  const passage = "Fictional passage containing an external destination.";
+  const result = inspect(passage);
+  assert.deepEqual(Array.from(result.findings), ["External transfer language"]);
+  assert.equal(result.characters, passage.length);
+  assert.ok(!JSON.stringify(result).includes("Fictional passage"));
+  assert.equal(
+    inspect("a".repeat(4200) + " restricted record").findings.length,
+    0,
+  );
+});
+test("Empty and editable selections are skipped before reading content", () => {
+  assert.equal(inspect("").status, "empty");
+  assert.equal(inspect("field", { editable: true }).status, "editable");
+  assert.equal(inspect("crosses field", { crossing: true }).status, "editable");
+});
+test("Opening the popup never queries the tab until the scan button is clicked", async () => {
+  let handler,
+    tabQueries = 0,
+    injections = 0;
+  const button = {
+    addEventListener: (event, fn) => {
+      assert.equal(event, "click");
+      handler = fn;
+    },
+  };
+  const result = {};
+  vm.runInNewContext(
+    fs.readFileSync(path.join(extension, "popup.js"), "utf8"),
+    {
+      document: { querySelector: (sel) => (sel === "#scan" ? button : result) },
+      chrome: {
+        tabs: {
+          query: async () => {
+            tabQueries++;
+            return [{ id: 1 }];
+          },
+        },
+        scripting: {
+          executeScript: async () => {
+            injections++;
+            return [{ result: { status: "empty" } }];
+          },
+        },
+      },
+    },
+  );
+  assert.equal(tabQueries + injections, 0);
+  await handler();
+  assert.equal(tabQueries, 1);
+  assert.equal(injections, 1);
+  assert.match(result.textContent, /Select a passage/);
+});

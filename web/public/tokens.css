@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light;
+  --ink: #10233f;
+  --muted: #4f6781;
+  --blue: #1164cf;
+  --ice: #eaf7fd;
+  --line: #d3e3f2;
+  --glass: rgb(255 255 255 / 78%);
+  --hero-gradient: linear-gradient(
+    180deg,
+    #1068ce 0%,
+    #237fe9 25%,
+    #4697f3 51%,
+    #8cc1fa 76%,
+    #eaf7fd 100%
+  );
+  --font: Inter, "Segoe UI", Arial, sans-serif;
+}
+:focus-visible {
+  outline: 3px solid #145bb5;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

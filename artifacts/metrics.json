@@ -1,0 +1,116 @@
+{
+  "selected_model": "Random forest",
+  "threshold": 0.53,
+  "seed": 42,
+  "dataset_rows": 8056,
+  "group_count": 240,
+  "features": [
+    "requests_60s",
+    "denials_300s",
+    "unique_resources_300s",
+    "records_300s",
+    "records_requested",
+    "seconds_since_previous",
+    "new_category",
+    "is_export",
+    "is_internal"
+  ],
+  "splits": {
+    "train": {
+      "groups": 168,
+      "rows": 5741,
+      "positive": 1560
+    },
+    "validation": {
+      "groups": 36,
+      "rows": 1099,
+      "positive": 379
+    },
+    "test": {
+      "groups": 36,
+      "rows": 1216,
+      "positive": 403
+    }
+  },
+  "validation": {
+    "Dummy baseline": {
+      "accuracy": 0.3448589626933576,
+      "precision": 0.3448589626933576,
+      "recall": 1.0,
+      "f1": 0.5128552097428958,
+      "average_precision": 0.3448589626933576,
+      "roc_auc": 0.5,
+      "confusion_matrix": [
+        [
+          0,
+          720
+        ],
+        [
+          0,
+          379
+        ]
+      ],
+      "review_rate": 1.0
+    },
+    "Logistic regression": {
+      "accuracy": 0.913557779799818,
+      "precision": 0.8858695652173914,
+      "recall": 0.8601583113456465,
+      "f1": 0.8728246318607764,
+      "average_precision": 0.9374528816640666,
+      "roc_auc": 0.9518652887716212,
+      "confusion_matrix": [
+        [
+          678,
+          42
+        ],
+        [
+          53,
+          326
+        ]
+      ],
+      "review_rate": 0.3348498635122839
+    },
+    "Random forest": {
+      "accuracy": 0.935395814376706,
+      "precision": 0.9375,
+      "recall": 0.8707124010554089,
+      "f1": 0.9028727770177839,
+      "average_precision": 0.9606244306517626,
+      "roc_auc": 0.968691366168279,
+      "confusion_matrix": [
+        [
+          698,
+          22
+        ],
+        [
+          49,
+          330
+        ]
+      ],
+      "review_rate": 0.3202911737943585
+    }
+  },
+  "test": {
+    "accuracy": 0.897203947368421,
+    "precision": 0.8677248677248677,
+    "recall": 0.8138957816377171,
+    "f1": 0.8399487836107554,
+    "average_precision": 0.9343998478913943,
+    "roc_auc": 0.9510024752852987,
+    "confusion_matrix": [
+      [
+        763,
+        50
+      ],
+      [
+        75,
+        328
+      ]
+    ],
+    "review_rate": 0.31085526315789475
+  },
+  "synthetic_only": true,
+  "selection": "Validation average precision; F1 threshold on validation; test only for selected model.",
+  "limitation": "Synthetic episode labels; not validated on real-world agent behavior."
+}

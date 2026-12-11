@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+node_modules/
+instance/
+.env
+.env.*
+artifacts/*.joblib
+artifacts/synthetic_features.csv
+artifacts/metadata.json
+test-results/
+starter/
+references/
+design/
+pytest-cache-files-*/

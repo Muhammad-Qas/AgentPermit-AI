@@ -1,0 +1,62 @@
+# AgentPermit AI
+
+An action-level governance workbench for fictional AI agents. A FastAPI gateway authenticates the caller, checks resource permissions, assesses behavioral risk from recent activity and records the outcome. The TypeScript console exposes the original request, decision evidence, human review and audit history.
+
+![AgentPermit AI landing page captured in Chrome](docs/evidence/landing.png)
+
+## Run locally on Windows
+
+From the repository root, use Python 3.14 and PowerShell. The built console ships in `web/public/build`. The base application runs without a provider account.
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m ml.train
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [the local application](http://127.0.0.1:8000). Choose **Explore live demo**, then **Enter workspace**. The local demo identities are `research` (Atlas), `guest` (Nova), and `reviewer` (Alpha). Each uses the deliberately public demo password `DemoPermit!26`. Sessions last 30 minutes. Refreshing the console clears its in-memory bearer token.
+
+The first launch seeds `instance/atlas.sqlite`. Training generates the classifier, its compatibility metadata and the synthetic data in `artifacts/`. Train before starting the server, then restart the server after retraining. A missing or incompatible classifier places eligible actions on hold.
+
+## Try the workflow
+
+1. As **research**, read a project brief, then create an internal draft. Inspect the score, threshold, reason and executed result. A successful draft has a persisted effect ID.
+2. Choose **Request an external export**. The receipt shows the destination denial and skipped inference.
+3. Run **Run a burst of reads**. Each step is a real gateway request for fictional data. Current history, quota and model output determine where the sequence stops.
+4. Sign out and enter as **reviewer**. Inspect a pending request, enter a reason, and approve or reject it. The gateway rechecks the original scope. Open **Audit stream** for the request and resolution events.
+5. **Model evidence** displays the actual training report. **Evaluation arena** compares advisory verdicts for fixed cases. Its default review-all evaluator is a deterministic simulation.
+6. For **AgentPermit Guard**, load `extensions/guard` as an unpacked Chrome extension. Select the fictional sample on the console’s Browser Guard page, open the popup and choose **Scan selection**. The scan runs locally.
+
+![A behavioral hold captured during the browser test](docs/evidence/mission.png)
+
+## Develop and verify
+
+Node 24 and npm are used for frontend development. The browser test starts its own FastAPI server on a random loopback port with a temporary database and uses an installed Chromium browser.
+
+```powershell
+npm.cmd ci --prefix web
+npm.cmd --prefix web run build
+npm.cmd --prefix web run check
+.\.venv\Scripts\python.exe -m pytest -q -s
+node --test tests/guard.test.cjs
+npm.cmd --prefix web run test:browser
+node --test --test-isolation=none web/tests/guard-browser.test.mjs
+```
+
+Set `AGENTPERMIT_CHROME` to a Chromium executable if Chrome is installed outside the default Windows paths. Set `AGENTPERMIT_PYTHON` to the interpreter for the browser fixture if needed. Set `AGENTPERMIT_CAPTURE=1` to refresh the four screenshots in `docs/evidence/`. The Guard integration test uses Chrome’s extension testing interface in a disposable profile. It was verified with Chrome 158.
+
+The direct Python dependencies are in `requirements.in`. The tested Windows resolution is pinned in `requirements.txt`.
+
+## Project map
+
+| Location | Responsibility |
+| --- | --- |
+| `app/` | Authentication, API contracts, policy, gateway, reviews, risk inference, audit and arena adapters |
+| `ml/` | Seeded session generation, training, validation-based selection and held-out evaluation |
+| `web/src/`, `web/public/` | Strict TypeScript console, compiled modules, Frosted Blue landing and design tokens |
+| `extensions/guard/` | Manifest V3 selection scanner |
+| `tests/`, `web/tests/` | Backend and Guard regression suites and real-browser workflow |
+| `docs/` | Architecture, design lock, decisions, roadmap, model card, verification and screenshots |
+
+The local SQLite trust boundary, public demo identities and synthetic training distribution define the scope of this release. Optional provider integrations require server-side configuration. See the [architecture](docs/architecture.md), [model card](docs/model-card.md), [verification log](docs/progress.md) and [roadmap](docs/roadmap.md).

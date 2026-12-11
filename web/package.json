@@ -1,0 +1,16 @@
+{
+  "name": "agentpermit-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "check": "tsc --project tsconfig.json --noEmit",
+    "test:browser": "node --test --test-isolation=none tests/browser.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1",
+    "prettier": "3.6.2",
+    "typescript": "7.0.2"
+  }
+}
