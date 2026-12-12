@@ -60,7 +60,7 @@ export async function modelPage(root) {
                 "</p></section>")
                 .join("") +
             "</div>" +
-            '<div class="grid"><section class="card"><h2>Where the model was right or wrong</h2><p>Choose a group to inspect the held-out test results.</p><div class="matrix">' +
+            '<div class="grid"><section class="card"><h2>Where the model was right or wrong</h2><p>Darker cells contain more requests. Choose a group to inspect its held-out results.</p><div class="matrix">' +
             outcomes
                 .map(([title], i) => '<button type="button" value="' +
                 i +
@@ -97,7 +97,11 @@ export async function modelPage(root) {
                 " held-out requests. " +
                 outcomes[i][1];
     }
-    buttons.forEach((b, i) => (b.onclick = () => selectCell(i)));
+    const maxCount = Math.max(1, ...counts);
+    buttons.forEach((button, i) => {
+        button.style.setProperty("--density", (100 * counts[i]) / maxCount + "%");
+        button.onclick = () => selectCell(i);
+    });
     selectCell(0);
     const metric = root.querySelector("#metric");
     const compare = () => {

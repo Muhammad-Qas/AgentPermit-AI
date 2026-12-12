@@ -121,22 +121,32 @@ export function missionsPage(root: HTMLElement, person: Person) {
     esc(person.agent) +
     " · " +
     esc(person.project) +
-    '</strong></div></div><label>Scenario<select id="mission"></select></label><p id="description"></p><div id="preview"></div><button class="primary" id="run"></button><p role="status" id="progress"></p></section>' +
+    '</strong></div></div><fieldset id="mission"><legend>Choose a mission</legend><div class="mission-options"></div></fieldset><p id="description"></p><div id="preview"></div><button class="primary" id="run"></button><p role="status" id="progress"></p></section>' +
     '<section class="card"><h2>Decision receipt</h2><div id="receipt" aria-live="polite"></div><div class="check-path"><details><summary>What does the permission check do?</summary><p>The server checks this identity, resource and destination before it considers risk.</p></details><details><summary>When does behavior matter?</summary><p>For permitted actions, recent activity helps determine whether a human needs to review the request.</p></details></div></section></div>';
-  const select = root.querySelector<HTMLSelectElement>("#mission")!;
+  const choices = root.querySelector<HTMLFieldSetElement>("#mission")!;
+  let selection = person.role === "GUEST" ? 3 : 0;
   const button = root.querySelector<HTMLButtonElement>("#run")!;
   const progress = root.querySelector<HTMLElement>("#progress")!;
   const display = root.querySelector<HTMLElement>("#receipt")!;
   const preview = root.querySelector<HTMLElement>("#preview")!;
   display.textContent =
     "Ready for a mission. Choose a task to preview the protected resource, then run it to obtain a receipt.";
-  for (const [index, mission] of missions.entries())
-    select.add(new Option(mission.name, String(index)));
-  select.selectedIndex = person.role === "GUEST" ? 3 : 0;
+  choices.querySelector(".mission-options")!.innerHTML = missions
+    .map(
+      (mission, index) =>
+        '<label><input type="radio" name="scenario" value="' +
+        index +
+        '" ' +
+        (index === selection ? "checked" : "") +
+        "><span>" +
+        esc(mission.name) +
+        "</span></label>",
+    )
+    .join("");
   let pending: (Proposal & { request_id: string })[] = [];
   let receipts: Receipt[] = [];
   const render = () => {
-    const mission = missions[select.selectedIndex];
+    const mission = missions[selection];
     root.querySelector("#description")!.textContent = mission.detail;
     preview.innerHTML =
       '<div class="mission-resource"><strong>' +
@@ -161,7 +171,10 @@ export function missionsPage(root: HTMLElement, person: Person) {
       ? "Retry pending request"
       : "Run mission";
   };
-  select.onchange = () => {
+  choices.onchange = () => {
+    selection = Number(
+      choices.querySelector<HTMLInputElement>("input:checked")!.value,
+    );
     pending = [];
     receipts = [];
     display.textContent = "Run this mission to see its decision receipt.";
@@ -171,13 +184,13 @@ export function missionsPage(root: HTMLElement, person: Person) {
   button.onclick = async () => {
     if (!pending.length) {
       display.textContent = "Waiting for the gateway…";
-      pending = missions[select.selectedIndex].steps.map((step) => ({
+      pending = missions[selection].steps.map((step) => ({
         ...step,
         request_id: crypto.randomUUID(),
       }));
       receipts = [];
     }
-    select.disabled = button.disabled = true;
+    choices.disabled = button.disabled = true;
     try {
       while (pending.length && root.isConnected) {
         progress.textContent =
@@ -208,7 +221,7 @@ export function missionsPage(root: HTMLElement, person: Person) {
       progress.textContent = message(error);
       if (error instanceof ApiError && error.status < 500) pending = [];
     } finally {
-      select.disabled = button.disabled = false;
+      choices.disabled = button.disabled = false;
       render();
     }
   };

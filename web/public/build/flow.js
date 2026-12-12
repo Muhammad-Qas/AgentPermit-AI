@@ -287,7 +287,7 @@ export function liveFlow(root) {
     };
     reset();
 }
-export function guardPreview(root) {
+export function guardPreview(root, showIntro = true) {
     const samples = [
         {
             label: "External transfer",
@@ -319,7 +319,9 @@ export function guardPreview(root) {
         },
     ];
     root.innerHTML =
-        '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>A second look before you act. Check a selected passage for transfer and approval language, directly in Chrome.</p><a href="/console#guard">Open installation guide ↗</a></div>' +
+        (showIntro
+            ? '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>A second look before you act. Check a selected passage for transfer and approval language, directly in Chrome.</p><a href="/console#guard">Open installation guide ↗</a></div>'
+            : "") +
             '<div class="guard-demo"><div class="browser-chrome"><i aria-hidden="true"></i><span>atlas.example / research brief</span></div><div class="flow-top"><strong>Selection scan</strong><small>Interactive preview</small></div><label class="sample-picker">Fictional passage <select></select></label><blockquote></blockquote><button class="soft">Scan this sample</button><p role="status"></p><p class="guard-explanation"></p></div>';
     const select = root.querySelector("select");
     const passage = root.querySelector("blockquote");

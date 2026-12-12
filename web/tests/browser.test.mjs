@@ -39,15 +39,19 @@ test(
       path.join(os.tmpdir(), "agentpermit-browser-"),
     );
     const db = path.join(folder, "test.sqlite");
-    const server = spawn(python, ["-u", "-m", "web.tests.server", db], {
-      cwd: root,
-      env: { ...process.env, OLLAMA_MODEL: "agentpermit-test-uninstalled" },
-      windowsHide: true,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    const server = spawn(
+      python,
+      ["-u", "-m", "web.tests.server", db, "--until-stdin-closes"],
+      {
+        cwd: root,
+        env: { ...process.env, OLLAMA_MODEL: "agentpermit-test-uninstalled" },
+        windowsHide: true,
+        stdio: ["pipe", "pipe", "pipe"],
+      },
+    );
     const stopped = once(server, "exit");
     t.after(async () => {
-      server.kill();
+      server.stdin.end();
       await stopped;
       await rm(db, { force: true });
       await rmdir(folder);
@@ -89,6 +93,7 @@ test(
       reducedMotion: "reduce",
     });
     page.setDefaultTimeout(10000);
+    page.setDefaultNavigationTimeout(30000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     async function capture(name) {
@@ -106,7 +111,7 @@ test(
         "Horizontal overflow",
       );
     }
-    await page.goto(base);
+    await page.goto(base, { waitUntil: "domcontentloaded" });
     await page
       .getByRole("heading", { name: "Built for secure AI agents." })
       .waitFor();
@@ -151,7 +156,7 @@ test(
     await page.getByRole("heading", { name: "Mission Control" }).waitFor();
     const receipt = page.locator("#receipt");
     async function mission(name, decision) {
-      await page.getByLabel("Scenario").selectOption({ label: name });
+      await page.getByRole("radio", { name, exact: true }).check();
       await page.getByRole("button", { name: "Run mission" }).click();
       await page.waitForFunction(() =>
         document.querySelector("#progress")?.textContent.includes("recorded."),

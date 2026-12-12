@@ -20,6 +20,15 @@ let view = new AbortController();
 let notice = "";
 const nav = byId("nav");
 const content = byId("content");
+function revealActiveTab() {
+  const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+  if (current && nav.scrollWidth > nav.clientWidth) {
+    const offset =
+      current.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    nav.scrollLeft += offset - (nav.clientWidth - current.offsetWidth) / 2;
+  }
+}
+new ResizeObserver(revealActiveTab).observe(nav);
 const session = byId("session");
 function clearSession(text: string) {
   person = null;
@@ -86,6 +95,7 @@ async function render() {
   content.replaceChildren(root);
   nav.hidden = !person;
   if (!person) {
+    document.title = "Workspace sign in · AgentPermit AI";
     session.replaceChildren();
     nav.replaceChildren();
     login(root);
@@ -99,6 +109,7 @@ async function render() {
   const page =
     visible.find(([id]) => id === location.hash.slice(1)) ?? visible[0];
   document.title = page[1] + " · AgentPermit AI";
+  const navigatedByTab = nav.contains(document.activeElement);
   nav.innerHTML =
     '<span class="nav-title">Workspace</span>' +
     visible
@@ -115,6 +126,11 @@ async function render() {
           "</a>",
       )
       .join("");
+  revealActiveTab();
+  if (navigatedByTab)
+    nav
+      .querySelector<HTMLAnchorElement>('[aria-current="page"]')
+      ?.focus({ preventScroll: true });
   session.innerHTML =
     "<span>" +
     esc(person.agent || person.username) +

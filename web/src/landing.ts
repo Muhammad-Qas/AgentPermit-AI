@@ -3,7 +3,13 @@ import { liveFlow, guardPreview } from "./flow.js";
 liveFlow(document.querySelector<HTMLElement>("#live-flow")!);
 guardPreview(document.querySelector<HTMLElement>("#guard-showcase")!);
 journey(document.getElementById("journey")!);
-document.querySelector(".try-export")?.addEventListener("click",()=>document.querySelector<HTMLButtonElement>('.choice[value="forbidden"]')?.click());
+document
+  .querySelector(".try-export")
+  ?.addEventListener("click", () =>
+    document
+      .querySelector<HTMLButtonElement>('.choice[value="forbidden"]')
+      ?.click(),
+  );
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 function chapterNavigation() {
   const nav = document.querySelector<HTMLElement>(".chapter-nav")!;

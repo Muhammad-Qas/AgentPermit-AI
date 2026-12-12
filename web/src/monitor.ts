@@ -141,6 +141,14 @@ export function monitorPage(root: HTMLElement, signal: AbortSignal) {
         58 - 52 * e.score!,
       ]);
       const last = points[points.length - 1];
+      const summary =
+        scored.length === 1
+          ? "One scored request · " + pct(scored[0].score!)
+          : scored.length +
+            " scored requests · oldest " +
+            pct(scored[0].score!) +
+            " → latest " +
+            pct(scored[scored.length - 1].score!);
       trend.innerHTML =
         '<svg viewBox="0 0 320 64" role="img" aria-label="Scored requests ordered oldest to newest"><path d="M8 6H312 M8 58H312" stroke="#c6d9e8" fill="none"/><polyline points="' +
         points.map((p) => p.join(",")).join(" ") +
@@ -149,11 +157,7 @@ export function monitorPage(root: HTMLElement, signal: AbortSignal) {
         '" cy="' +
         last[1] +
         '" r="4" fill="#15548e"/></svg><p>' +
-        scored.length +
-        " scored requests · oldest " +
-        pct(scored[0].score!) +
-        " → latest " +
-        pct(scored[scored.length - 1].score!) +
+        summary +
         "</p>";
     } else {
       trend.textContent =

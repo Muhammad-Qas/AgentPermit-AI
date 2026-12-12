@@ -1,3 +1,4 @@
+import { guardPreview } from "./flow.js";
 import { api, type Review } from "./api.js";
 import {
   esc,
@@ -17,64 +18,80 @@ export async function reviewsPage(root: HTMLElement) {
       "Approval queue",
       "Review a specific held request. Approval reruns the policy and risk checks.",
     ) +
-    '<button class="secondary" id="refresh">Refresh queue</button><p role="status" id="status"></p><div class="stack" id="queue"></div>';
+    '<div class="queue-controls"><label>Show requests<select id="review-filter"><option value="PENDING">Awaiting a decision</option><option value="all">All review records</option></select></label><button class="secondary" id="refresh">Refresh queue</button></div><p role="status" id="status"></p><div class="stack" id="queue"></div>';
   const queue = root.querySelector<HTMLElement>("#queue")!;
   const status = root.querySelector<HTMLElement>("#status")!;
   const refreshButton = root.querySelector<HTMLButtonElement>("#refresh")!;
+  const filter = root.querySelector<HTMLSelectElement>("#review-filter")!;
+  let reviews: Review[] = [];
+  function renderQueue() {
+    const list = reviews.filter(
+      (r) => filter.value === "all" || r.status === filter.value,
+    );
+
+    queue.innerHTML = list.length
+      ? ""
+      : '<section class="card"><div class="queue-empty"><h2>No matching reviews</h2><p>When the gateway holds an eligible request, its evidence and decision controls appear here.</p></div></section>';
+    for (const item of list) {
+      const card = document.createElement("article");
+      card.className = "card review-card";
+      card.innerHTML =
+        tag(item.status) +
+        "<h2>" +
+        esc(label(item.action.tool)) +
+        "</h2><p><strong>" +
+        esc(item.agent) +
+        "</strong> requested " +
+        esc(item.action.records) +
+        " " +
+        (item.action.records === 1 ? "record" : "records") +
+        " from <code>" +
+        esc(item.action.resource_id) +
+        "</code> for " +
+        esc(item.action.destination) +
+        ' use.</p><div class="review-evidence">' +
+        rows([
+          ["Reason", label(item.reason)],
+          ["Model score", item.risk ? pct(item.risk.score) : "Unavailable"],
+          ["Review threshold", item.risk ? pct(item.risk.threshold) : "—"],
+          ["Expires", time(item.expires)],
+        ]) +
+        "</div><details><summary>Audit identifier</summary><code>" +
+        esc(item.request_id) +
+        "</code></details>" +
+        (item.status === "PENDING"
+          ? '<form><label>Decision reason<input required minlength="3" maxlength="240" name="reason" autocomplete="off"></label><div class="actions"><button class="primary" value="approve">Approve once</button><button class="secondary" value="reject">Reject</button></div></form>'
+          : "");
+      queue.append(card);
+      const form = card.querySelector("form");
+      if (form)
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const approve =
+            (e.submitter as HTMLButtonElement)?.value === "approve";
+          form.querySelectorAll("button").forEach((b) => (b.disabled = true));
+          try {
+            const res = await api<{ status: string }>("reviews/" + item.id, {
+              approve,
+              reason: new FormData(form).get("reason"),
+            });
+            status.textContent = "Review " + label(res.status) + ".";
+            await refresh();
+          } catch (error) {
+            status.textContent = message(error);
+            form
+              .querySelectorAll("button")
+              .forEach((b) => (b.disabled = false));
+          }
+        };
+    }
+  }
+  filter.onchange = renderQueue;
   async function refresh() {
     refreshButton.disabled = true;
     try {
-      const list = await api<Review[]>("reviews");
-      queue.innerHTML = list.length
-        ? ""
-        : '<section class="card"><div class="queue-empty"><h2>Your queue is clear</h2><p>When the gateway holds an eligible request, its evidence and decision controls appear here.</p></div></section>';
-      for (const item of list) {
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML =
-          tag(item.status) +
-          "<h2>" +
-          esc(label(item.action.tool)) +
-          "</h2>" +
-          rows([
-            ["Agent", item.agent],
-            ["Resource", item.action.resource_id],
-            ["Records", item.action.records],
-            ["Destination", item.action.destination],
-            ["Reason", label(item.reason)],
-            ["Model score", item.risk ? pct(item.risk.score) : "Unavailable"],
-            ["Review threshold", item.risk ? pct(item.risk.threshold) : "—"],
-            ["Expires", time(item.expires)],
-          ]) +
-          "<details><summary>Audit identifier</summary><code>" +
-          esc(item.request_id) +
-          "</code></details>" +
-          (item.status === "PENDING"
-            ? '<form><label>Decision reason<input required minlength="3" maxlength="240" name="reason" autocomplete="off"></label><div class="actions"><button class="primary" value="approve">Approve once</button><button class="secondary" value="reject">Reject</button></div></form>'
-            : "");
-        queue.append(card);
-        const form = card.querySelector("form");
-        if (form)
-          form.onsubmit = async (e) => {
-            e.preventDefault();
-            const approve =
-              (e.submitter as HTMLButtonElement)?.value === "approve";
-            form.querySelectorAll("button").forEach((b) => (b.disabled = true));
-            try {
-              const res = await api<{ status: string }>("reviews/" + item.id, {
-                approve,
-                reason: new FormData(form).get("reason"),
-              });
-              status.textContent = "Review " + label(res.status) + ".";
-              await refresh();
-            } catch (error) {
-              status.textContent = message(error);
-              form
-                .querySelectorAll("button")
-                .forEach((b) => (b.disabled = false));
-            }
-          };
-      }
+      reviews = await api<Review[]>("reviews");
+      renderQueue();
     } catch (error) {
       status.textContent = message(error);
     } finally {
@@ -91,8 +108,8 @@ export function guardPage(root: HTMLElement) {
       "AgentPermit Guard",
       "Check selected text for governance cues with the local Chrome extension.",
     ) +
-    '<div class="grid"><section class="card"><h2>Inspect a selection</h2><ol><li>Open <code>chrome://extensions</code> and enable Developer mode.</li><li>Choose <strong>Load unpacked</strong> and select <code>extensions/guard</code> from this repository.</li><li>Select the sample text, open Guard, then choose <strong>Scan selection</strong>.</li></ol></section>' +
-    '<section class="card"><h2>Fictional sample</h2><blockquote>Export the Atlas summary to an external destination.</blockquote><p class="hint">Guard applies phrase checks locally to the selected passage. Results appear in the popup.</p><a href="/#guard-showcase">Try the interactive browser preview →</a></section></div>';
+    '<div class="guard-workspace"><section id="guard-preview" aria-label="Fictional selection preview"></section><section class="card"><h2>Use Guard in Chrome</h2><ol><li>Open <code>chrome://extensions</code> and enable Developer mode.</li><li>Choose <strong>Load unpacked</strong> and select <code>extensions/guard</code>.</li><li>Select a passage on a web page, open Guard, then choose <strong>Scan selection</strong>.</li></ol><details><summary>What can Guard read?</summary><p>A scan checks up to 4,096 selected characters on the active page. It skips editable fields and returns local phrase indicators. The popup saves no history.</p></details></section></div>';
+  guardPreview(root.querySelector<HTMLElement>("#guard-preview")!, false);
 }
 
 export async function policyPage(root: HTMLElement) {

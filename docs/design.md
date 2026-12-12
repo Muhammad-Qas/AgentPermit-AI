@@ -1,17 +1,22 @@
 # Frosted Blue design lock
 
-The visual references are the supplied `AgentPermit_Design_Lock.html` and `blue-reference-01.jpeg` through `blue-reference-04.jpeg` in the local design directory. The landing was adapted directly from the approved HTML. The third and fourth UnitPay images clarify the diagonal blue discs and the white-framed composition.
+The approved HTML and four UnitPay references in the canonical checkout govern color, materials, typography and the diagonal glass-disc motif. Prompt A supersedes the old white presentation frame. Explore, sign-in and every workspace route now extend to the viewport edges.
 
-| Element | Implementation |
+| Surface | Composition and interaction |
 | --- | --- |
-| Hero | Framed canvas, centered two-line headline, dark compact CTA, two restrained route contours |
-| Gradient | Vertical stops at 0%, 25%, 51%, 76%, 100% using #1068ce, #237fe9, #4697f3, #8cc1fa and #eaf7fd |
-| Cards | Four staggered translucent panels, white nested surfaces, small type, blue discs and labeled illustrative data |
-| Console | Separate route with the same ink, ice, blue, white frame and soft borders. Page-specific controls and real API results |
-| Motion | Staggered entrances, ambient light settling, small pointer-based card translations, and packet movement tied to gateway receipts. Reduced-motion mode presents the final route immediately |
-| Responsive behavior | Two-column and single-column hero cards, horizontally scrollable console navigation and contained data tables |
+| Explore | A saturated blue-to-ice field, a two-line headline, black launch control and a layered Atlas request. The public narrative alternates editorial text, glass artwork and explicit demonstrations. |
+| Journey | Five chapters connect a task, resource, permission, behavioral check and outcome. Normal scrolling updates the packet, stage and chapter marker. Chapter links are keyboard operable. The stage is labeled as an illustration. |
+| Live Flow | A deliberate launch signs in a fictional agent and submits its bounded request. The replay follows the returned decision, including a route that skips inference. |
+| Authentication | A full-height gradient pairs a short introduction with identity selection. Each demo identity explains its remit before sign-in. |
+| Workspace | An integrated sidebar frames the working content on desktop. At smaller widths the navigation becomes a horizontal tab strip. A selected mission, resource and outcome form the visual hierarchy in Mission Control. |
+| Evidence | Matrix counts determine cell intensity. An inset outline shows selection. Text interprets errors. Validation comparisons, held-out metrics, training data and recent operational scores have separate labels and sources. |
+| Guard | A fictional browser passage changes only on explicit selection and scan. The installed popup uses the same reading surface. The server receives no selected passage. |
 
-Shared tokens live in `web/public/tokens.css`. The landing and console styles extend those tokens. Semantic headings, explicit form labels, text decision states, focus indicators and live status messages support keyboard use. The four locally captured screenshots in `docs/evidence/` record the implemented screens. Third-party reference photography is held in the supplied local folder.
+Color and font tokens live in `web/public/tokens.css`. The Explore composition is in `explore.css` and the workspace composition in `studio.css`. Technical traces expand on demand. Numbers are never animated through intermediate fictional scores. Reduced-motion mode retains the final decision path and normal section navigation. Public motion is implemented with bundled Motion, small transforms and native scrolling.
+
+## Earlier release history
+
+The notes below describe the composition and captures before the flagship release.
 
 ## Interactive release
 

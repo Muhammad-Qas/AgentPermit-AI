@@ -74,3 +74,11 @@ Advisory verdicts have no dispatch capability. Agent proposals require gateway a
 ## Trust assumptions
 
 This release assumes one trusted OS user, one server process, locally trained artifacts and a loopback listener. Passwords are public demo credentials. The SQLite audit is writable by the OS owner. The local model digest checks integrity against maintainer-controlled metadata. The joblib loader requires trusted local training output. Real identities, external side effects, external audit retention and untrusted model uploads require separate designs. A held-out synthetic score measures classification within the generated scenarios.
+
+## Explore and workspace evidence
+
+The public Journey is a five-stage client-side illustration. Explicit Live Flow launches and authenticated Mission Control choices use the existing gateway contract and scoped identities. Both request the other-project example through the same policy path as any read. The audit page derives its risk history from the latest sixteen scored request events in the current scoped and filtered window. Review-resolution events and absent scores are excluded. The browser never estimates a missing score.
+
+The authenticated metrics response adds `feature_importance`. Startup pairs the validated forest's global impurity-importance vector with its feature labels. A missing vector yields an empty map. Validation comparisons, test confusion counts, split sizes and threshold still come from the frozen training report. The global weights describe the fitted forest. Each individual receipt continues to expose the observed inputs and training medians.
+
+The demonstration and browser test fixtures use temporary databases. Release captures can take a SQLite backup of the fictional local workspace to preserve an existing measured Arena trace. Browser requests, approvals and rejections for the capture affect that backup. The installed extension keeps its gesture-gated scanner, temporary active-tab permission and local result handling.

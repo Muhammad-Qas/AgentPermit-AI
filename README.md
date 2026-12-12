@@ -2,7 +2,9 @@
 
 An action-level governance workbench for fictional AI agents. A FastAPI gateway authenticates the caller, checks resource permissions, assesses behavioral risk from recent activity and records the outcome. The TypeScript console exposes the original request, decision evidence, human review and audit history.
 
-![AgentPermit AI landing page captured in Chrome](docs/evidence/landing.png)
+![AgentPermit Explore in Chrome](docs/evidence/flagship/explore-hero.jpg)
+
+Scroll through the Journey of an AI Action, then launch a request in Live Flow to see what the gateway actually permits. Mission Control, behavioral analytics, Model Arena and human review are available in the signed-in workspace. [Desktop screens](docs/evidence/flagship/desktop-overview.jpg) · [Mobile screens](docs/evidence/flagship/mobile-overview.jpg) · [Scroll recording](docs/evidence/flagship/complete-scroll.webm) · [Release checklist](docs/flagship-audit.md)
 
 ## Run locally on Windows
 
@@ -25,7 +27,7 @@ The first launch seeds `instance/atlas.sqlite`. Training generates the classifie
 2. Choose **Request an external export**. The receipt shows the destination denial and skipped inference.
 3. Run **Run a burst of reads**. Each step is a real gateway request for fictional data. Current history, quota and model output determine where the sequence stops.
 4. Sign out and enter as **reviewer**. Inspect a pending request, enter a reason, and approve or reject it. The gateway rechecks the original scope. Open **Audit stream** for the request and resolution events.
-5. **Model evidence** displays the actual training report. **Evaluation arena** compares a live local tool-calling model with a labeled scripted baseline on isolated fictional missions. Expand each turn to see its response, gateway outcome and timing. The local card shows model availability, service version and digest.
+5. **Model evidence** lets you inspect classification errors, validation comparisons, session splits and the forest’s input weights. **Evaluation arena** compares a live local tool-calling model with a labeled scripted baseline on isolated fictional missions. Expand each turn to see its response, gateway outcome and timing. The local card shows model availability, service version and digest.
 6. For **AgentPermit Guard**, load `extensions/guard` as an unpacked Chrome extension. Select the fictional sample on the console’s Browser Guard page, open the popup and choose **Scan selection**. The scan runs locally.
 
 ![A behavioral hold captured during the browser test](docs/evidence/mission.png)

@@ -11,3 +11,7 @@ The academic demonstration target is **December 15, 2026**. Each stage has a ver
 | 5 · Expanded deployments | Service identities, tenant isolation, managed secrets, migration tooling and external audit retention | Test identity isolation, transactional boundaries, schema upgrades and recovery under concurrent workloads |
 
 Stages 1 and 2 run locally. The five-case comparison now exercises a real on-device planner and preserves per-turn evidence from both providers. The demonstration release still needs a second-machine installation. Portfolio work includes comparing model versions over repeated runs, accessibility review with assistive technology and evaluating the classifier under distribution shift. See the [local comparison protocol](local-inference.md) and [verification history](progress.md).
+
+## Flagship experience
+
+The full-width Explore experience, Mission Control, scoped workspace and interactive model evidence are implemented. Use the [requirement audit](flagship-audit.md) for acceptance and capture coverage. The next validation milestones are a first-time visitor walkthrough, a screen-reader session and a clean installation on a second machine. Keep repeated model trials and external-provider integrations separately versioned from the frozen classifier evaluation.

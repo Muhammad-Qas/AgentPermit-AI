@@ -324,3 +324,152 @@ body .frame {
   font-size: 14px;
   color: #365574;
 }
+
+#mission {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+#mission legend {
+  margin: 0 0 9px;
+  font-weight: 600;
+}
+.mission-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.mission-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-height: 48px;
+  border-radius: 9px;
+  border: 1px solid #ffffff73;
+  background: #124e83;
+  color: white;
+  padding: 8px 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mission-options label:has(:checked) {
+  color: #123c65;
+  background: #e3f2ff;
+}
+.mission-options input {
+  display: block;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #175d9a;
+}
+.mission-options label:focus-within {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.mission-brief #description {
+  margin-top: 16px;
+}
+.matrix button,
+.matrix button[aria-pressed="true"] {
+  background: color-mix(in srgb, #61a6d9 var(--density, 0%), #f1f8fd);
+  color: #103854;
+}
+.matrix button[aria-pressed="true"] {
+  outline: 2px solid #155890;
+  outline-offset: -3px;
+}
+.chart-row meter::-webkit-meter-optimum-value {
+  background: #337fb9;
+}
+@media (max-width: 640px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fact p {
+    font-size: 14px;
+  }
+  .mission-options label {
+    font-size: 13px;
+  }
+}
+
+.guard-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+.guard-workspace .guard-demo {
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 38px);
+  background: linear-gradient(145deg, #c0def7, #edf6fe 70%, #d7e9f7);
+  border: 1px solid #c2d9ed;
+}
+.guard-workspace .flow-top,
+.queue-controls {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+.guard-workspace .browser-chrome {
+  font-size: 13px;
+  color: #3d586e;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #afcce2;
+  margin-bottom: 20px;
+}
+.guard-workspace .flow-top strong {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+.guard-workspace blockquote {
+  background: #fafdff;
+  border-left: 3px solid #488bc9;
+  margin: 15px 0;
+  padding: 17px 20px;
+}
+.guard-workspace mark {
+  color: #193958;
+  background: #ffe5a1;
+}
+.guard-workspace .soft {
+  background: #182636;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 17px;
+}
+.guard-workspace .guard-demo p {
+  font-size: 14px;
+}
+.guard-workspace .guard-explanation:empty {
+  display: none;
+}
+.queue-controls {
+  justify-content: flex-start;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.queue-controls label {
+  margin: 0;
+}
+.review-card {
+  max-width: 850px;
+}
+.review-evidence {
+  padding: 3px 14px;
+  border-radius: 10px;
+  background: #edf6fd;
+}
+.review-card form {
+  margin-top: 18px;
+}
+@media (max-width: 780px) {
+  .guard-workspace {
+    grid-template-columns: 1fr;
+  }
+}

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { existsSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
 import { once } from "node:events";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -85,7 +86,7 @@ test(
       targetId: popup.targetId,
     });
     let sequence = 0;
-    async function read(expression) {
+    async function command(method, params) {
       const requestId = ++sequence;
       const result = new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
@@ -106,7 +107,7 @@ test(
                   "Popup evaluation failed",
               ),
             );
-          else resolve(reply.result.result.value);
+          else resolve(reply.result);
         }
         session.on("Target.receivedMessageFromTarget", listener);
       });
@@ -114,11 +115,32 @@ test(
         sessionId,
         message: JSON.stringify({
           id: requestId,
-          method: "Runtime.evaluate",
-          params: { expression, returnByValue: true, awaitPromise: true },
+          method,
+          params,
         }),
       });
       return result;
+    }
+    async function read(expression) {
+      const reply = await command("Runtime.evaluate", {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+      });
+      return reply.result.value;
+    }
+    async function capture(name) {
+      if (process.env.AGENTPERMIT_FLAGSHIP_CAPTURE !== "1") return;
+      const directory = path.join(root, "docs/evidence/flagship");
+      await mkdir(directory, { recursive: true });
+      const { data } = await command("Page.captureScreenshot", {
+        format: "png",
+        captureBeyondViewport: false,
+      });
+      await writeFile(
+        path.join(directory, name + ".png"),
+        Buffer.from(data, "base64"),
+      );
     }
     await read(
       "new Promise(resolve => { if (document.readyState === 'complete') resolve(); else window.addEventListener('load',resolve,{once:true}); })",
@@ -127,6 +149,7 @@ test(
       await read("document.querySelector('#result').textContent"),
       "",
     );
+    await capture("installed-guard-ready");
     await read("document.querySelector('#scan').click()");
     let result = "";
     for (let attempt = 0; attempt < 40 && !result; attempt++) {
@@ -135,5 +158,7 @@ test(
     }
     assert.match(result, /External transfer language/);
     assert.ok(!result.includes("fictional summary"));
+    await read("Promise.all(document.getAnimations().map(a=>a.finished))");
+    await capture("installed-guard-result");
   },
 );

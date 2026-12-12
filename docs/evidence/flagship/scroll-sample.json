@@ -1,0 +1,60 @@
+{
+  "protocol": "Warm headless Chrome, 1440 x 960, standard motion and an 8.5 second native scroll. Each sample is local to this laptop.",
+  "chrome": "158.0.8127.108",
+  "beforeTransform": {
+    "measurement": "One warm headless Chrome scroll on this laptop, standard motion, no video encoder",
+    "chrome": "158.0.8127.108",
+    "viewport": [
+      1440,
+      960
+    ],
+    "scrollDistancePixels": 5410,
+    "observedFrameIntervals": 506,
+    "medianIntervalMs": 16.7,
+    "p95IntervalMs": 16.8,
+    "over33Ms": 1,
+    "layoutShiftEntries": 56,
+    "reachedFooter": true,
+    "secondScrollLayoutObservations": {
+      "entries": 56,
+      "largestSessionWindowScore": 0.000113,
+      "largestEntries": [
+        {
+          "at": 6690.400000095367,
+          "value": 0.00000330443833590535,
+          "sources": [
+            "I."
+          ]
+        },
+        {
+          "at": 7376.600000143051,
+          "value": 0.00000330443833590535,
+          "sources": [
+            "I."
+          ]
+        },
+        {
+          "at": 6023.600000143051,
+          "value": 0.0000031797620985243053,
+          "sources": [
+            "I."
+          ]
+        }
+      ]
+    }
+  },
+  "release": {
+    "viewport": [
+      1440,
+      960
+    ],
+    "scrollDistancePixels": 5410,
+    "observedFrameIntervals": 500,
+    "medianIntervalMs": 16.7,
+    "p95IntervalMs": 16.9,
+    "over33Ms": 3,
+    "layoutShiftEntries": 0,
+    "largestSessionWindowScore": 0,
+    "reachedFooter": true
+  }
+}

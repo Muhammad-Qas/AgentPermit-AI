@@ -3,6 +3,7 @@
 import socket
 import sys
 from pathlib import Path
+from threading import Thread
 
 import uvicorn
 
@@ -16,6 +17,13 @@ def serve():
         port = sock.getsockname()[1]
         print(f"PORT {port}", flush=True)
         server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+        if "--until-stdin-closes" in sys.argv:
+            # The owning test's pipe reaches the serving interpreter on Windows too.
+            def wait_for_owner():
+                sys.stdin.buffer.read()
+                server.should_exit = True
+
+            Thread(target=wait_for_owner, daemon=True).start()
         server.run(sockets=[sock])
 
 

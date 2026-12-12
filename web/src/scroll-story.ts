@@ -41,6 +41,19 @@ export function mountStory() {
         art,
       );
     });
+    const journey = document.querySelector<HTMLElement>(".journey-layout")!;
+    const layers = journey.querySelectorAll(".glass-lens i");
+    layers.forEach((layer, index) => {
+      const depth = index - 1;
+      bind(
+        layer,
+        [
+          "translateY(" + depth * 3 + "px) rotate(-29deg) skewX(12deg)",
+          "translateY(" + depth * 22 + "px) rotate(-19deg) skewX(8deg)",
+        ],
+        journey,
+      );
+    });
     const guard = document.getElementById("guard-showcase")!;
     bind(
       guard.querySelector(".guard-demo")!,
