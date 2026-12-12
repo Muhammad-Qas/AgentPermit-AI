@@ -27,13 +27,7 @@ a {
 button {
   cursor: pointer;
 }
-.frame {
-  width: min(1440px, 100%);
-  padding: 11px;
-  background: #fff;
-  border-radius: 25px;
-  box-shadow: 0 24px 70px #2255841f;
-}
+.frame {width:100%;margin:0;background:#fff}
 .hero {
   position: relative;
   overflow: clip;
@@ -480,10 +474,6 @@ button {
 @media (max-width: 640px) {
   body {
     padding: 10px;
-  }
-  .frame {
-    padding: 6px;
-    border-radius: 18px;
   }
   .hero {
     padding: 16px 12px 0;

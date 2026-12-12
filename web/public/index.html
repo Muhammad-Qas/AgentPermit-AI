@@ -9,15 +9,16 @@
     />
     <title>AgentPermit AI · Agent security gateway</title>
     <link rel="icon" href="/assets/favicon.svg" />
-    <link rel="stylesheet" href="/assets/tokens.css" />
-    <link rel="stylesheet" href="/assets/landing.css" />
-    <link rel="stylesheet" href="/assets/experience.css" />
-    <link rel="stylesheet" href="/assets/explore.css" />
-    <script type="module" src="/assets/build/landing.js"></script>
+    <link rel="stylesheet" href="/assets/tokens.css?v=creative2" />
+    <link rel="stylesheet" href="/assets/landing.css?v=creative2" />
+    <link rel="stylesheet" href="/assets/experience.css?v=creative2" />
+    <link rel="stylesheet" href="/assets/explore.css?v=creative2" />
+    <link rel="stylesheet" href="/assets/creative.css?v=creative2" />
+    <script type="module" src="/assets/build/landing.js?v=creative2"></script>
   </head>
   <body>
     <main class="frame" aria-label="AgentPermit AI">
-      <section class="hero" id="home">
+      <section class="control-hero" id="home">
         <nav class="nav">
           <a class="brand" href="#home">
             <span class="mark">
@@ -37,54 +38,49 @@
             <a href="#capabilities">Platform</a>
             <a href="#live-flow">Live Flow</a>
             <a href="/console#arena">Arena</a>
-            <a href="#guard-showcase">Guard</a>
+            <a href="/about">About</a>
           </div>
           <div class="navend">
             <a href="/console">Sign in</a>
             <a href="/console">Launch console</a>
           </div>
         </nav>
-        <svg
-          aria-hidden="true"
-          class="ambient-lines"
-          viewBox="0 0 1200 420"
-          preserveAspectRatio="none"
-        >
-          <g fill="none" stroke="#d7eeff" stroke-width="1">
-            <path d="M-80 300 Q160 90 365 260 T790 258 T1310 185" />
-            <path
-              opacity=".44"
-              d="M-80 313 Q160 106 365 271 T790 270 T1310 197"
-            />
-          </g>
-        </svg>
-        <div class="headline">
-          <h1>Built for secure<br />AI agents.</h1>
-          <p>
-            Control access, understand behavior, and protect every agent action
-            with one intelligent security gateway.
-          </p>
-          <div class="hero-actions">
-            <a class="cta" href="/console#missions"
-              >Explore live demo <b aria-hidden="true">↗</b> </a
-            ><a class="flow-link" href="#live-flow">Follow a request</a>
-          </div>
-        </div>
-        <div class="cards" id="features">
-          <article class="feature third">
-            <h2>AgentPermit Gateway</h2>
-            <div class="discs" aria-hidden="true">
-              <i class="disc"></i><i class="disc"></i><i class="disc"></i
-              ><i class="disc"></i><i class="disc"></i>
-            </div>
-          </article>
-          <div class="agent-slip">
-            <b aria-hidden="true">A</b>
-            <div>
-              <strong>Atlas research agent</strong
-              ><small>Example request · Read a project brief</small>
+        <div class="hero-scene">
+          <div>
+            <h1>
+              Let AI act.<br /><em>Keep humans<br />in control.</em>
+            </h1>
+            <p>
+              An AI agent can read a document, draft a reply or send a file.
+              AgentPermit checks its permissions and detects risky behavior
+              before a tool can act.
+            </p>
+            <div class="hero-actions">
+              <a class="cta" href="#live-flow">Experience Live Demo ↗</a
+              ><a class="flow-link" href="/console#missions"
+                >Explore the Platform</a
+              >
             </div>
           </div>
+          <figure class="core-scene">
+            <img
+              src="/assets/core.svg"
+              alt="A document request travels through the AgentPermit security gateway"
+              width="620"
+              height="440"
+            /><span class="core-beam" aria-hidden="true"></span>
+            <div class="core-callout input">
+              <small>Requested action</small><strong>Read a team brief</strong>
+            </div>
+            <div class="core-callout output">
+              <small>Security checkpoint</small
+              ><strong>Verify permission</strong>
+            </div>
+            <div class="core-callout check">
+              <small>Eligible requests</small><strong>Assess behavior</strong>
+            </div>
+            <figcaption>Inside the gateway · illustrated request</figcaption>
+          </figure>
         </div>
       </section>
       <nav class="chapter-nav" aria-label="Product sections">
@@ -100,8 +96,8 @@
         <h2>A helpful agent can still cross a boundary.</h2>
         <div>
           <p>
-            Atlas can read its team's research brief. What happens if it tries
-            to send that brief outside the team?
+            A research agent can read its team's research brief. What happens if
+            it tries to send that brief outside the team?
           </p>
           <details>
             <summary>See the policy for this example</summary>
@@ -157,7 +153,7 @@
           <a class="cta" href="/console">Launch workspace ↗</a>
         </div>
         <div>
-          <strong>Example action · signed-in Atlas agent</strong>
+          <strong>Example action · signed-in research agent</strong>
           <pre><code>POST /api/actions
 Authorization: Bearer &lt;session token&gt;
 

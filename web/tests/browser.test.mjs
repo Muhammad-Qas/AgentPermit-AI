@@ -113,7 +113,7 @@ test(
     }
     await page.goto(base, { waitUntil: "domcontentloaded" });
     await page
-      .getByRole("heading", { name: "Built for secure AI agents." })
+      .getByRole("heading", { name: "Let AI act. Keep humans in control." })
       .waitFor();
     await fits();
     await capture("landing");
@@ -121,17 +121,17 @@ test(
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const discTransform = () =>
       page
-        .locator(".disc")
+        .locator(".core-scene img")
         .first()
         .evaluate((el) => getComputedStyle(el).transform);
     await page.waitForFunction(
-      () => document.querySelector(".disc").getAnimations().length > 0,
+      () => document.querySelector(".core-scene img").getAnimations().some(a=>a.effect?.getKeyframes().some(frame=>frame.transform)),
     );
     const initialDisc = await discTransform();
     await page.evaluate(() => scrollTo({ top: 420, behavior: "instant" }));
     await page.waitForFunction(
       (before) =>
-        getComputedStyle(document.querySelector(".disc")).transform !== before,
+        getComputedStyle(document.querySelector(".core-scene img")).transform !== before,
       initialDisc,
     );
     await chapters.getByRole("link", { name: "Guard" }).focus();
@@ -143,7 +143,7 @@ test(
     );
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.waitForFunction(
-      () => document.querySelector(".disc").getAnimations().length === 0,
+      () => document.querySelector(".core-scene img").getAnimations().length === 0,
     );
     assert.equal(await discTransform(), "none");
     await chapters.getByRole("link", { name: "Overview" }).click();
@@ -151,7 +151,7 @@ test(
       () =>
         document.querySelector(".chapter-nav [aria-current]")?.hash === "#home",
     );
-    await page.getByRole("link", { name: "Explore live demo" }).click();
+    await page.getByRole("link", { name: "Explore the Platform" }).click();
     await page.getByRole("button", { name: "Enter workspace" }).click();
     await page.getByRole("heading", { name: "Mission Control" }).waitFor();
     const receipt = page.locator("#receipt");
@@ -284,8 +284,8 @@ test(
     await page
       .getByRole("link", { name: "AgentPermit AI", exact: true })
       .click();
-    await fits();
     await page.getByRole("button", { name: "Launch request" }).waitFor();
+    await fits();
     await capture("mobile-landing");
     await page.getByRole("button", { name: "Scan this sample" }).click();
     await page
@@ -361,7 +361,7 @@ test(
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(
       await page
-        .locator(".feature")
+        .locator(".core-scene img")
         .first()
         .evaluate((e) => getComputedStyle(e).animationName),
       "none",

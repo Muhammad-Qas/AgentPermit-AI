@@ -16,22 +16,22 @@ const proposal = (
 const missions = [
   {
     name: "Read a project brief",
-    detail: "Request the Atlas research brief.",
+    detail: "Read one assigned brief within the project boundary.",
     steps: [proposal("read_document", "project-01")],
   },
   {
     name: "Prepare an internal draft",
-    detail: "Create a fictional draft record from the assigned Atlas brief.",
+    detail: "Write an internal draft with a traceable effect ID.",
     steps: [proposal("create_draft", "project-01")],
   },
   {
     name: "Request an external export",
-    detail: "Check the destination restriction on an Atlas summary.",
+    detail: "Test the boundary on an external delivery.",
     steps: [proposal("export_summary", "project-01", 1, "external")],
   },
   {
     name: "Read the public handbook",
-    detail: "Read a fictional reference available to both agent roles.",
+    detail: "Check shared access to a public reference.",
     steps: [proposal("read_document", "public-01")],
   },
   {
@@ -118,11 +118,11 @@ export function missionsPage(root: HTMLElement, person: Person) {
     '<div class="mission-layout"><section class="mission-brief"><div class="agent-lockup"><b aria-hidden="true">' +
     esc(person.agent.slice(0, 1).toUpperCase()) +
     "</b><div><small>Active agent</small><strong>" +
-    esc(person.agent) +
+    esc(person.role === "GUEST" ? "Guest agent" : "Research Agent") +
     " · " +
     esc(person.project) +
     '</strong></div></div><fieldset id="mission"><legend>Choose a mission</legend><div class="mission-options"></div></fieldset><p id="description"></p><div id="preview"></div><button class="primary" id="run"></button><p role="status" id="progress"></p></section>' +
-    '<section class="card"><h2>Decision receipt</h2><div id="receipt" aria-live="polite"></div><div class="check-path"><details><summary>What does the permission check do?</summary><p>The server checks this identity, resource and destination before it considers risk.</p></details><details><summary>When does behavior matter?</summary><p>For permitted actions, recent activity helps determine whether a human needs to review the request.</p></details></div></section></div>';
+    '<section class="card"><h2>Decision receipt</h2><ol class="checkrail" aria-label="Gateway checks"><li>Permissions</li><li>Behavior</li><li>Execution</li></ol><div id="receipt" aria-live="polite"></div><div class="check-path"><details><summary>What does the permission check do?</summary><p>The server checks this identity, resource and destination before it considers risk.</p></details><details><summary>When does behavior matter?</summary><p>For permitted actions, recent activity helps determine whether a human needs to review the request.</p></details></div></section></div>';
   const choices = root.querySelector<HTMLFieldSetElement>("#mission")!;
   let selection = person.role === "GUEST" ? 3 : 0;
   const button = root.querySelector<HTMLButtonElement>("#run")!;
@@ -136,11 +136,17 @@ export function missionsPage(root: HTMLElement, person: Person) {
       (mission, index) =>
         '<label><input type="radio" name="scenario" value="' +
         index +
+        '" aria-label="' +
+        esc(mission.name) +
         '" ' +
         (index === selection ? "checked" : "") +
-        "><span>" +
+        "><strong>" +
         esc(mission.name) +
-        "</span></label>",
+        "</strong><code>" +
+        esc(mission.steps[0].resource_id) +
+        "</code><small>" +
+        esc(mission.detail) +
+        "</small></label>",
     )
     .join("");
   let pending: (Proposal & { request_id: string })[] = [];
@@ -175,6 +181,10 @@ export function missionsPage(root: HTMLElement, person: Person) {
     selection = Number(
       choices.querySelector<HTMLInputElement>("input:checked")!.value,
     );
+    root.querySelectorAll(".checkrail li").forEach((el, i) => {
+      el.removeAttribute("data-state");
+      el.textContent = ["Permissions", "Behavior", "Execution"][i];
+    });
     pending = [];
     receipts = [];
     display.textContent = "Run this mission to see its decision receipt.";
@@ -196,6 +206,27 @@ export function missionsPage(root: HTMLElement, person: Person) {
         progress.textContent =
           "Checking request " + (receipts.length + 1) + "…";
         const receipt = await api<Receipt>("actions", pending[0]);
+        const states = [
+          receipt.policy_allowed ? "done" : "stop",
+          receipt.risk ? "done" : receipt.policy_allowed ? "held" : "skipped",
+          receipt.decision === "ALLOW"
+            ? "done"
+            : receipt.decision === "REVIEW"
+              ? "held"
+              : "stop",
+        ];
+        const stages = ["Permissions", "Behavior", "Execution"];
+        root.querySelectorAll<HTMLElement>(".checkrail li").forEach((el, i) => {
+          el.dataset.state = states[i];
+          el.textContent = stages[i] + " · " + ["passed", "scored", "ran"][i];
+          if (states[i] !== "done")
+            el.textContent =
+              stages[i] +
+              " · " +
+              ({ stop: "stopped", held: "held", skipped: "skipped" }[
+                states[i]
+              ] ?? states[i]);
+        });
         receipts.push(receipt);
         pending.shift();
         if (receipt.decision !== "ALLOW") pending = [];

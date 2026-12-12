@@ -30,16 +30,7 @@ button:disabled {
   opacity: 0.52;
   cursor: wait;
 }
-.frame {
-  max-width: 1450px;
-  margin: 28px auto;
-  width: calc(100% - 48px);
-  border: 9px solid white;
-  border-radius: 24px;
-  background: #f4f9ff;
-  box-shadow: 0 20px 70px #22558420;
-  overflow: clip;
-}
+.frame {width:100%;min-height:100vh;margin:0;background:#f4f9ff}
 .mast {
   padding: 20px clamp(18px, 3vw, 44px);
   display: flex;
@@ -196,7 +187,7 @@ label {
   font-weight: 600;
   font-size: 13px;
 }
-input,
+input:not([type="radio"]):not([type="checkbox"]),
 select {
   width: 100%;
   border: 1px solid #a6bfd8;
@@ -389,10 +380,6 @@ blockquote {
   display: none !important;
 }
 @media (max-width: 930px) {
-  .frame {
-    width: calc(100% - 24px);
-    margin: 12px auto;
-  }
   .layout {
     display: block;
   }
@@ -419,10 +406,6 @@ blockquote {
   }
   .mode {
     display: none;
-  }
-  .frame {
-    border-width: 5px;
-    border-radius: 18px;
   }
   .mast {
     padding: 14px;

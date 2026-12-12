@@ -31,16 +31,12 @@ export function mountStory() {
       });
     };
     bind(progress, ["scaleX(0)", "scaleX(1)"]);
-    const art = document.querySelector<HTMLElement>(".feature.third")!;
-    art.querySelectorAll(".disc").forEach((disc, i) => {
-      const spread = (i - 2) * 7;
-      const y = i % 2 ? 4 : 0;
-      bind(
-        disc,
-        [`translate(0px, ${y}px)`, `translate(${spread}px, ${y - 9}px)`],
-        art,
-      );
-    });
+    const art = document.querySelector<HTMLElement>(".core-scene")!;
+    bind(
+      art.querySelector("img")!,
+      ["translateY(0px)", "translateY(-16px)"],
+      art,
+    );
     const journey = document.querySelector<HTMLElement>(".journey-layout")!;
     const layers = journey.querySelectorAll(".glass-lens i");
     layers.forEach((layer, index) => {

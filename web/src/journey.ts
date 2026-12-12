@@ -2,8 +2,8 @@ const chapters = [
   [
     "Intelligence begins",
     "An agent receives a task",
-    "Prepare an internal summary for the Atlas research team. Before it can write, Atlas needs access to a brief.",
-    "Atlas",
+    "Prepare an internal summary for the research team. Before it can write, the agent needs access to a brief.",
+    "Agent task",
     "Prepare a team summary",
   ],
   [
@@ -38,7 +38,7 @@ const chapters = [
 
 export function journey(root: HTMLElement) {
   root.innerHTML =
-    '<header class="journey-head"><small>Explore mode · Illustrated walkthrough</small><h2>The Journey of an AI Action</h2><p>Follow Atlas from a simple instruction to a decision someone can inspect.</p></header><div class="journey-layout"><div class="journey-stage"><div class="glass-lens" aria-hidden="true"><i></i><i></i><i></i></div><div class="stage-label"><small></small><strong></strong></div><div class="journey-wire" aria-hidden="true"><i></i></div><nav aria-label="Journey chapters"></nav></div><div class="journey-pages"></div></div>';
+    '<header class="journey-head"><small>Explore mode · Illustrated walkthrough</small><h2>The Journey of an AI Action</h2><p>Follow a document request from a simple instruction to a decision someone can inspect.</p></header><div class="journey-layout"><div class="journey-stage"><div class="glass-lens" aria-hidden="true"><i></i><i></i><i></i><svg class="journey-emblem" viewBox="0 0 32 32"><path/></svg></div><div class="stage-label"><small></small><strong></strong></div><div class="journey-wire" aria-hidden="true"><i></i></div><div class="journey-result"></div><nav aria-label="Journey chapters"></nav></div><div class="journey-pages"></div></div>';
   const pages = root.querySelector<HTMLElement>(".journey-pages")!;
   const nav = root.querySelector("nav")!;
   chapters.forEach(([name, title, copy], i) => {
@@ -74,6 +74,24 @@ export function journey(root: HTMLElement) {
     root.style.setProperty("--journey-step", String(step));
     root.querySelector(".stage-label small")!.textContent = chapters[step][3];
     root.querySelector(".stage-label strong")!.textContent = chapters[step][4];
+    const glyphs = [
+      "M4 8h24v15H4z M10 27h12 M16 23v4",
+      "M8 3h12l5 5v21H8z M19 3v7h6 M12 16h9 M12 21h7",
+      "M16 3l10 4v8q0 8-10 14Q6 23 6 15V7z M10 15l4 4 8-9",
+      "M3 22h7l3-13 5 17 3-12h8",
+      "M4 16h8 M12 16l8-9h8 M12 16h16 M12 16l8 9h8",
+    ];
+    root.querySelector(".journey-emblem path")!.setAttribute("d", glyphs[step]);
+    const captions = [
+      "Task received",
+      "Resource · project-01",
+      "Identity + access scope",
+      "Recent request pattern",
+    ];
+    root.querySelector(".journey-result")!.innerHTML =
+      step === 4
+        ? '<span class="allow">Allow</span><span class="review">Review</span><span class="block">Block</span>'
+        : "<span>" + captions[step] + "</span>";
     items.forEach((el, i) => {
       el.classList.toggle("current", step === i);
       const link = nav.children[i];

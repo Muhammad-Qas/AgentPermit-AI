@@ -1,0 +1,234 @@
+{
+  "assets": [
+    {
+      "path": "/assets/landing.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    },
+    {
+      "path": "/assets/explore.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    },
+    {
+      "path": "/assets/experience.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    },
+    {
+      "path": "/assets/tokens.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    },
+    {
+      "path": "/assets/tokens.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    },
+    {
+      "path": "/assets/workbench.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    },
+    {
+      "path": "/assets/studio.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    },
+    {
+      "path": "/assets/console.css",
+      "status": 200,
+      "matchesCheckout": true,
+      "cache": null
+    }
+  ],
+  "screens": [
+    {
+      "screen": "home",
+      "width": 1440,
+      "height": 900,
+      "layout": {
+        ".frame": {
+          "width": "1440px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".mission-options input": null,
+        "fieldset": null,
+        "#journey": {
+          "width": "1440px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".chapter-nav": {
+          "width": "400px",
+          "border": "1px",
+          "radius": "28px",
+          "position": "sticky",
+          "scrollMargin": "0px"
+        }
+      }
+    },
+    {
+      "screen": "home",
+      "width": 1920,
+      "height": 1080,
+      "layout": {
+        ".frame": {
+          "width": "1920px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".mission-options input": null,
+        "fieldset": null,
+        "#journey": {
+          "width": "1920px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".chapter-nav": {
+          "width": "400px",
+          "border": "1px",
+          "radius": "28px",
+          "position": "sticky",
+          "scrollMargin": "0px"
+        }
+      }
+    },
+    {
+      "screen": "home",
+      "width": 390,
+      "height": 844,
+      "layout": {
+        ".frame": {
+          "width": "390px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".mission-options input": null,
+        "fieldset": null,
+        "#journey": {
+          "width": "390px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".chapter-nav": {
+          "width": "370px",
+          "border": "1px",
+          "radius": "28px",
+          "position": "sticky",
+          "scrollMargin": "0px"
+        }
+      }
+    },
+    {
+      "screen": "mission",
+      "width": 1440,
+      "height": 900,
+      "layout": {
+        ".frame": {
+          "width": "1440px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".mission-options input": {
+          "width": "15px",
+          "border": "0px",
+          "radius": "50%",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        "fieldset": {
+          "width": "513.5px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        "#journey": null,
+        ".chapter-nav": null
+      }
+    },
+    {
+      "screen": "mission",
+      "width": 1920,
+      "height": 1080,
+      "layout": {
+        ".frame": {
+          "width": "1920px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".mission-options input": {
+          "width": "15px",
+          "border": "0px",
+          "radius": "50%",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        "fieldset": {
+          "width": "686px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        "#journey": null,
+        ".chapter-nav": null
+      }
+    },
+    {
+      "screen": "mission",
+      "width": 390,
+      "height": 844,
+      "layout": {
+        ".frame": {
+          "width": "390px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        ".mission-options input": {
+          "width": "15px",
+          "border": "0px",
+          "radius": "50%",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        "fieldset": {
+          "width": "310px",
+          "border": "0px",
+          "radius": "0px",
+          "position": "static",
+          "scrollMargin": "0px"
+        },
+        "#journey": null,
+        ".chapter-nav": null
+      }
+    }
+  ]
+}

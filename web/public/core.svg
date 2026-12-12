@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 440" fill="none" role="img" aria-labelledby="title desc"><title id="title">The AgentPermit gateway</title><desc id="desc">A document request passes through permission and behavior checks before execution.</desc><defs>
+<linearGradient id="top" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#eaffff"/><stop offset=".46" stop-color="#9ae5ff"/><stop offset="1" stop-color="#3e9cff"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#b5f3ff"/><stop offset=".48" stop-color="#257cd9"/><stop offset="1" stop-color="#92e7ff"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#b7f7ff" stop-opacity=".8"/><stop offset="1" stop-color="#abf5ff" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="matrix(.88 .45 -.88 .45 310 150)"><path d="M28 0H0V28" stroke="#b7e6ff" stroke-width=".9" opacity=".34"/></pattern>
+</defs><ellipse cx="315" cy="254" rx="255" ry="166" fill="url(#light)" opacity=".52"/><path d="M14 259 328 72 608 231 296 418Z" fill="url(#grid)"/>
+<g stroke="#b8f5ff" stroke-width="2" stroke-linecap="round"><path d="m27 235 82 46q8 5 17 0l88-52"/><path d="m393 235 50 28q8 5 17 0l132-77"/><path d="m315 281 0 49q0 6 8 11l64 36" stroke-dasharray="4 7"/></g>
+<g fill="#d3faff" stroke="#dbffff"><circle cx="110" cy="282" r="4"/><circle cx="455" cy="265" r="4"/><circle cx="386" cy="377" r="4"/></g>
+<g stroke-linejoin="round"><path d="m175 246 132-75q9-6 18 0l122 70v13l-129 77q-6 4-13 0l-130-73z" fill="#286cbf" stroke="#83caef"/><path d="m175 245 139-80 134 76-136 80z" fill="#73b6ed" stroke="#caeeff"/>
+<path d="m175 214 138-81 135 78v14l-135 79-138-77z" fill="url(#edge)" stroke="#cff8ff"/><path d="m175 214 138-81 135 78-135 79z" fill="url(#top)" stroke="#efffff"/>
+<path d="m175 176 137-82 136 78v15l-135 80-138-77z" fill="url(#edge)" stroke="#b7f2ff"/><path d="m175 175 137-82 136 79-135 80z" fill="url(#top)" stroke="white" stroke-width="1.5"/>
+<path d="m204 175 109-64 108 62-108 62z" fill="#147bd6" fill-opacity=".16" stroke="#e4ffff"/><g transform="matrix(1 -.57 .9 .52 258 171)"><rect width="62" height="59" rx="12" fill="#124e97" stroke="#defcff" stroke-width="2"/><path d="m14 32 11 11 21-23" stroke="#dcffff" stroke-linecap="round" stroke-width="6"/></g></g></svg>
