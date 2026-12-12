@@ -15,3 +15,7 @@ Stages 1 and 2 run locally. The five-case comparison now exercises a real on-dev
 ## Flagship experience
 
 The full-width Explore experience, Mission Control, scoped workspace and interactive model evidence are implemented. Use the [requirement audit](flagship-audit.md) for acceptance and capture coverage. The next validation milestones are a first-time visitor walkthrough, a screen-reader session and a clean installation on a second machine. Keep repeated model trials and external-provider integrations separately versioned from the frozen classifier evaluation.
+
+## Creative acceptance and the next milestone
+
+The review build includes the illustrated gateway, isolated visitor missions, five-member showcase and About route, twin technology/provider marquees, operator workspace, measured classifier charts, Model Arena and browser protection. Review the captures and recordings with the project owner and two first-time visitors. A physical-device and screen-reader walkthrough, free public deployment design and the subsequent advanced AI/security milestone (Prompt B) remain open. [Release evidence](creative-recovery.md)

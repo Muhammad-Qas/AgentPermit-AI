@@ -131,7 +131,7 @@ test(
     }
     async function capture(name) {
       if (process.env.AGENTPERMIT_FLAGSHIP_CAPTURE !== "1") return;
-      const directory = path.join(root, "docs/evidence/flagship");
+      const directory = path.join(root, "docs/evidence/creative/release");
       await mkdir(directory, { recursive: true });
       const { data } = await command("Page.captureScreenshot", {
         format: "png",

@@ -2,9 +2,9 @@
 
 An action-level governance workbench for fictional AI agents. A FastAPI gateway authenticates the caller, checks resource permissions, assesses behavioral risk from recent activity and records the outcome. The TypeScript console exposes the original request, decision evidence, human review and audit history.
 
-![AgentPermit Explore in Chrome](docs/evidence/flagship/explore-hero.jpg)
+![AgentPermit Explore in Chrome](docs/evidence/creative/release/hero.jpg)
 
-Scroll through the Journey of an AI Action, then launch a request in Live Flow to see what the gateway actually permits. Mission Control, behavioral analytics, Model Arena and human review are available in the signed-in workspace. [Desktop screens](docs/evidence/flagship/desktop-overview.jpg) · [Mobile screens](docs/evidence/flagship/mobile-overview.jpg) · [Scroll recording](docs/evidence/flagship/complete-scroll.webm) · [Release checklist](docs/flagship-audit.md)
+Scroll through the Journey of an AI Action, then launch a request in Live Flow to see what the gateway actually permits. Mission Control, behavioral analytics, Model Arena and human review are available in the signed-in workspace. [Desktop screens](docs/evidence/creative/release/desktop-overview.jpg) · [Mobile screens](docs/evidence/creative/release/mobile-overview.jpg) · [Scroll recording](docs/evidence/creative/release/complete-scroll.webm) · [Release checklist](docs/creative-recovery.md)
 
 ## Run locally on Windows
 
@@ -17,7 +17,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [the local application](http://127.0.0.1:8000). Choose **Explore live demo**, then **Enter workspace**. The local demo identities are `research` (Atlas), `guest` (Nova), and `reviewer` (Alpha). Each uses the deliberately public demo password `DemoPermit!26`. Sessions last 30 minutes. Refreshing the console clears its in-memory bearer token.
+Open [the local application](http://127.0.0.1:8000). Choose **Explore the Platform**, then **Enter workspace**. The homepage and [About page](http://127.0.0.1:8000/about) feature the five-person project team. The local demo identities are `research` (Atlas), `guest` (Nova), and `reviewer` (Alpha). Each uses the deliberately public demo password `DemoPermit!26`. Sessions last 30 minutes. Refreshing the console clears its in-memory bearer token.
 
 The first launch seeds `instance/atlas.sqlite`. Training generates the classifier, its compatibility metadata and the synthetic data in `artifacts/`. Train before starting the server, then restart the server after retraining. A missing or incompatible classifier places eligible actions on hold.
 
@@ -34,7 +34,7 @@ The first launch seeds `instance/atlas.sqlite`. Training generates the classifie
 
 ## Live Flow and local inference
 
-Choose **Follow a request** on the landing page. Launch a normal read, a bounded burst or a forbidden export. The route animation replays the actual gateway receipt. The guided tour walks through identity, permissions, risk, execution and audit. Browser Guard’s landing preview operates on the displayed fictional sample.
+Choose **Experience Live Demo** on the landing page. Launch a normal read, a bounded burst, a cross-project read or a forbidden export. Each launch has its own disposable workspace and returns a real gateway receipt. The route animation replays the actual gateway receipt. The guided tour walks through identity, permissions, risk, execution and audit. Browser Guard’s landing preview operates on the displayed fictional sample.
 
 The default local model is `functiongemma:270m`. Model setup, hardware measurements, runner limits and evaluation semantics are in [the local evaluation guide](docs/local-inference.md). The web application can run the baseline while the local provider is disconnected.
 

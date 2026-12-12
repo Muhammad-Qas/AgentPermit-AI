@@ -29,6 +29,10 @@ export async function recordMotion(browser, base, filename) {
   } finally {
     await video.delete();
   }
+  await verifyVideo(browser, filename, [896, 576]);
+}
+
+async function verifyVideo(browser, filename, expectedSize) {
   const bytes = await readFile(filename);
   assert.ok(
     bytes.length > 4096,
@@ -46,8 +50,90 @@ export async function recordMotion(browser, base, filename) {
         player.src = "data:video/webm;base64," + data;
       });
     }, bytes.toString("base64"));
-    assert.deepEqual(dimensions, [896, 576]);
+    assert.deepEqual(dimensions, expectedSize);
   } finally {
     await verifier.close();
   }
+}
+export async function recordShowcase(browser, base, filename) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: "no-preference",
+    recordVideo: { dir: os.tmpdir(), size: { width: 896, height: 560 } },
+  });
+  const page = await context.newPage();
+  const video = page.video();
+  const dwell = () => page.waitForTimeout(850);
+  const center = (item) =>
+    item.evaluate((el) =>
+      el.scrollIntoView({ behavior: "instant", block: "center" }),
+    );
+  try {
+    await page.goto(base, { waitUntil: "domcontentloaded" });
+    for (const id of ["technology-ribbon", "provider-ribbon"]) {
+      const ribbon = page.locator("#" + id);
+      const track = ribbon.locator(".belt-track");
+      await center(ribbon);
+      await page.mouse.move(1, 1);
+      await ribbon.locator(".belt-group").nth(1).waitFor({ state: "attached" });
+      const groups = await track
+        .locator(".belt-group")
+        .evaluateAll((items) =>
+          items.map((el) => getComputedStyle(el).width),
+        );
+      assert.equal(groups[0], groups[1]);
+      const start = await track.evaluate(
+        (el) => getComputedStyle(el).transform,
+      );
+      await dwell();
+      assert.notEqual(
+        await track.evaluate((el) => getComputedStyle(el).transform),
+        start,
+      );
+      await ribbon.locator(".belt-mask").hover();
+      assert.equal(
+        await track.evaluate((el) => getComputedStyle(el).animationPlayState),
+        "paused",
+      );
+      const toggle = ribbon.locator("button");
+      await toggle.click();
+      await page.mouse.move(1, 1);
+      await toggle.evaluate((el) => el.blur());
+      const frozen = await track.evaluate(
+        (el) => getComputedStyle(el).transform,
+      );
+      await dwell();
+      assert.equal(
+        await track.evaluate((el) => getComputedStyle(el).transform),
+        frozen,
+      );
+      await toggle.click();
+    }
+    const panel = page.locator(".people-stage");
+    await center(panel);
+    await dwell();
+    for (const name of [
+      "Muhammad Ajwaad",
+      "Suman Ayaz",
+      "Dujana Saeed",
+      "Muhammad Faizan Khan",
+      "Muhammad Qas",
+    ]) {
+      const member = page.getByRole("button", {
+        name: "Show " + name,
+        exact: true,
+      });
+      await member.focus();
+      assert.equal(await panel.locator(".person-detail h3").innerText(), name);
+      await dwell();
+    }
+  } finally {
+    await context.close();
+  }
+  try {
+    await video.saveAs(filename);
+  } finally {
+    await video.delete();
+  }
+  await verifyVideo(browser, filename, [896, 560]);
 }
