@@ -19,6 +19,23 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS agent_registry (
+    user_id TEXT PRIMARY KEY REFERENCES users(id), owner TEXT NOT NULL REFERENCES users(id),
+    label TEXT NOT NULL, status TEXT NOT NULL, managed INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS grants (
+    id TEXT PRIMARY KEY, agent TEXT NOT NULL, task_id TEXT NOT NULL, resource_id TEXT NOT NULL REFERENCES resources(id),
+    tool TEXT NOT NULL, expires REAL NOT NULL, revoked INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS grant_scope ON grants(agent,task_id,resource_id,tool);
+CREATE TABLE IF NOT EXISTS governance_events (
+    id INTEGER PRIMARY KEY, project TEXT NOT NULL, operator TEXT NOT NULL, agent TEXT NOT NULL,
+    change TEXT NOT NULL, grant_id TEXT, ts REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS incident_facts (
+    user_id TEXT NOT NULL, agent TEXT NOT NULL, request_id TEXT NOT NULL, destination TEXT NOT NULL,
+    task_id TEXT, grant_id TEXT, PRIMARY KEY(user_id,agent,request_id)
+);
 CREATE TABLE IF NOT EXISTS resources (
     id TEXT PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, project TEXT NOT NULL, content TEXT NOT NULL
 );
@@ -152,5 +169,9 @@ def initialize(path):
     db = connect(path)
     try:
         seed(db)
+        with transaction(db):
+            db.execute("""INSERT OR IGNORE INTO agent_registry
+                SELECT id,id,username,CASE WHEN active=1 THEN 'ACTIVE' ELSE 'SUSPENDED' END,0
+                FROM users WHERE agent!=''""")
     finally:
         db.close()

@@ -2,7 +2,7 @@
 
 TOOLS = {"read_document", "create_draft", "export_summary"}
 ROLE_TOOLS = {"GUEST": {"read_document"}, "RESEARCH": TOOLS}
-POLICY_VERSION = "atlas/1"
+POLICY_VERSION = "agentpermit/2"
 REQUEST_LIMIT = 30
 
 

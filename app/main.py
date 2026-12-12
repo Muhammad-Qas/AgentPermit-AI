@@ -1,4 +1,7 @@
 import json
+import os
+import re
+import tempfile
 import time
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
@@ -8,12 +11,22 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import arena, auth, trials
-from app.contracts import Action, ArenaRun, Comparison, Login, Review
+from app import arena, auth, governance, investigation, trials
+from app.contracts import (
+    Action,
+    ArenaRun,
+    Comparison,
+    DecisionReceipt,
+    Grant,
+    Lifecycle,
+    Login,
+    Registration,
+    Review,
+)
 from app.db import connect, initialize, seed
 from app.gateway import handle, review
 from app.policy import POLICY_VERSION, REQUEST_LIMIT, ROLE_TOOLS
@@ -23,12 +36,18 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "web" / "public"
 
 
-def create_app(db_path=None, artifact_path=None, risk_model=None):
-    db_path = db_path or ROOT / "instance" / "atlas.sqlite"
-    artifact_path = Path(artifact_path or ROOT / "artifacts")
+def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo=False):
+    if public_demo and db_path is not None:
+        raise ValueError("The public demo requires a fresh private database.")
+    db_path = db_path or os.getenv("AGENTPERMIT_DB_PATH") or ROOT / "instance" / "atlas.sqlite"
+    artifact_path = Path(artifact_path or os.getenv("AGENTPERMIT_ARTIFACT_DIR") or ROOT / "artifacts")
 
     @asynccontextmanager
     async def lifespan(app):
+        nonlocal db_path
+        scratch = tempfile.TemporaryDirectory(prefix="agentpermit-public-") if public_demo else None
+        if scratch:
+            db_path = Path(scratch.name) / "fictional.sqlite"
         initialize(db_path)
         app.state.risk = risk_model if risk_model is not None else RiskModel(artifact_path)
         weights = getattr(getattr(app.state.risk, "model", None), "feature_importances_", ())
@@ -40,11 +59,24 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
             yield
         finally:
             app.state.runner.pool.shutdown(wait=True, cancel_futures=True)
+            if scratch:
+                scratch.cleanup()
 
     app = FastAPI(
-        title="AgentPermit AI", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None
+        title="AgentPermit AI",
+        version="0.2.0",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None if public_demo else "/openapi.json",
     )
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    hosts = ["127.0.0.1", "localhost"]
+    if public_demo:
+        host = os.getenv("AGENTPERMIT_DEMO_HOST", "localhost")
+        if not re.fullmatch(r"[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*", host):
+            raise ValueError("Set one explicit demo hostname.")
+        hosts.append(host)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
     inflight = {}
     activity_lock = Lock()
     login_limit = auth.RateWindow(12)
@@ -53,7 +85,26 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
 
     @app.middleware("http")
     async def headers(request, call_next):
-        response = await call_next(request)
+        path = request.url.path
+        if (
+            public_demo
+            and path.startswith("/api/")
+            and path
+            not in {
+                "/api/health",
+                "/api/login",
+                "/api/logout",
+                *(
+                    "/api/explore/" + scenario
+                    for scenario in ("normal", "suspicious", "forbidden", "scope")
+                ),
+            }
+        ):
+            response = JSONResponse(
+                {"detail": "This operation requires the local workspace."}, status_code=403
+            )
+        else:
+            response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -97,6 +148,8 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     @app.post("/api/login")
     def login(body: Login, request: Request, connection=Depends(db)):
         login_limit.consume(request.client.host if request.client else "local")
+        if public_demo and body.username != "research":
+            raise HTTPException(403, "The public demonstration has one limited identity.")
         return auth.sign_in(connection, body)
 
     @app.post("/api/logout")
@@ -108,7 +161,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     def me(user=Depends(current)):
         return auth.public_identity(user)
 
-    @app.post("/api/actions")
+    @app.post("/api/actions", response_model=DecisionReceipt, response_model_exclude_unset=True)
     def action(body: Action, token=Depends(session), connection=Depends(db)):
         actor = auth.identity(connection, token)
         entry = (actor["id"], actor["agent"], actor["project"])
@@ -140,10 +193,14 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
                     records=3 if scenario == "suspicious" else 1,
                     resource_id="other-01" if scenario == "scope" else f"project-{index + 1:02}",
                 )
-                receipt = trials.submit(connection, fixture, token, action.model_dump(), app.state.risk, time.time())
+                receipt = trials.submit(
+                    connection, fixture, token, action.model_dump(), app.state.risk, time.time()
+                )
                 if receipt["decision"] != "ALLOW":
                     break
-            event = fixture.execute("SELECT id FROM audit WHERE request_id=?", (receipt["request_id"],)).fetchone()
+            event = fixture.execute(
+                "SELECT id FROM audit WHERE request_id=?", (receipt["request_id"],)
+            ).fetchone()
             return {"receipt": receipt, "audit_id": event["id"], "requests": index + 1}
 
     @app.get("/api/audit")
@@ -177,6 +234,44 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
             if item["status"] == "PENDING" and item["expires"] <= time.time():
                 item["status"] = "EXPIRED"
         return items
+
+    @app.get("/api/governance")
+    def identities(token=Depends(session), connection=Depends(db)):
+        return governance.inventory(connection, token)
+
+    @app.post("/api/governance/agents", status_code=201)
+    def register(body: Registration, token=Depends(session), connection=Depends(db)):
+        return governance.register(connection, token, body.label)
+
+    @app.post("/api/governance/agents/{agent}/status")
+    def lifecycle(agent: str, body: Lifecycle, token=Depends(session), connection=Depends(db)):
+        return governance.change_status(connection, token, agent, body.status)
+
+    @app.post("/api/governance/agents/{agent}/grants", status_code=201)
+    def grant(agent: str, body: Grant, token=Depends(session), connection=Depends(db)):
+        return governance.grant(connection, token, agent, body)
+
+    @app.post("/api/governance/agents/{agent}/grants/{gid}/revoke")
+    def revoke(agent: str, gid: str, token=Depends(session), connection=Depends(db)):
+        return governance.revoke_grant(connection, token, agent, gid)
+
+    @app.get("/api/incidents/{event_id}")
+    def incident(event_id: int, user=Depends(current), connection=Depends(db)):
+        return investigation.incident(connection, user, event_id)
+
+    @app.get("/api/audit/export")
+    def export(user=Depends(current), connection=Depends(db)):
+        return JSONResponse(
+            {"format": "agentpermit.audit/1", "events": audit(user, connection)},
+            headers={"Content-Disposition": 'attachment; filename="agentpermit-audit.json"'},
+        )
+
+    @app.get("/api/laboratory")
+    def laboratory(user=Depends(current)):
+        path = ROOT / "docs/evidence/engineering/effectiveness.json"
+        if not path.is_file():
+            raise HTTPException(503, "Run the isolated effectiveness experiment to generate evidence.")
+        return FileResponse(path, media_type="application/json")
 
     @app.post("/api/reviews/{review_id}")
     def decide(review_id: str, body: Review, token=Depends(session), connection=Depends(db)):
@@ -213,12 +308,14 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
 
     @app.post("/api/arena")
     def evaluate(body: ArenaRun, user=Depends(current)):
+        if user["agent"].startswith("svc-"):
+            raise HTTPException(403, "Workspace operator required.")
         arena_limit.consume(user["id"])
         return arena.run(body.case, body.provider)
 
     @app.get("/api/comparisons/catalog")
-    def comparison_catalog(user=Depends(current)):
-        return trials.catalog()
+    def comparison_catalog(model: str | None = None, user=Depends(current)):
+        return trials.catalog(model)
 
     @app.post("/api/comparisons", status_code=202)
     def start_comparison(body: Comparison, token=Depends(session), connection=Depends(db)):
@@ -233,6 +330,13 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
             (user["id"], user["project"]),
         ).fetchone()
         return {**json.loads(row["report"]), "status": row["status"]} if row else None
+
+    @app.get("/api/comparisons/reference")
+    def archived(user=Depends(current)):
+        path = ROOT / "docs/evidence/engineering/release-v4.json"
+        if not path.is_file():
+            raise HTTPException(404, "Recorded comparison unavailable.")
+        return json.loads(path.read_text(encoding="utf-8"))["run"]
 
     @app.get("/api/comparisons/{run_id}")
     def comparison(run_id: str, user=Depends(current), connection=Depends(db)):
@@ -291,6 +395,12 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
 
     @app.get("/console")
     def console():
+        if public_demo:
+            return HTMLResponse(
+                "<title>AgentPermit AI</title><main><h1>Local workspace</h1>"
+                "<p>Operator controls are available in the local exhibition.</p>"
+                "<a href='/#live-flow'>Try the isolated gateway demo</a></main>"
+            )
         return FileResponse(PUBLIC / "console.html")
 
     return app

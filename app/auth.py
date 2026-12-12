@@ -64,6 +64,11 @@ def sign_in(db, body):
     token = secrets.token_urlsafe(32)
     now = time.time()
     with transaction(db):
+        if not db.execute(
+            "SELECT 1 FROM users WHERE id=? AND active=1 AND password_hash=?",
+            (user["id"], user["password_hash"]),
+        ).fetchone():
+            raise HTTPException(401, "Identity unavailable.")
         db.execute("DELETE FROM sessions WHERE expires<=?", (now,))
         db.execute("INSERT INTO sessions VALUES(?,?,?)", (token_digest(token), user["id"], now + 1800))
     return {"token": token, "user": public_identity(user)}

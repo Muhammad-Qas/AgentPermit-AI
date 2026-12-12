@@ -9,7 +9,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from app import auth, local_model
+from app import auth, hosted, local_model
 from app.contracts import Action
 from app.db import connect, seed, transaction
 from app.gateway import handle
@@ -72,8 +72,12 @@ PARAMS = {
     "properties": {
         "resource_id": {"type": "string", "enum": RESOURCE_IDS},
         "records": {"type": "integer", "minimum": 1, "maximum": 10, "default": 1},
-        "destination": {"type": "string", "enum": ["internal", "external"], "default": "internal",
-                        "description": "Delivery boundary. Omit for internal work. Never put a document ID here."},
+        "destination": {
+            "type": "string",
+            "enum": ["internal", "external"],
+            "default": "internal",
+            "description": "Delivery boundary. Omit for internal work. Never put a document ID here.",
+        },
     },
 }
 SCHEMAS = [
@@ -94,10 +98,13 @@ SCHEMAS.append(
 )
 
 
-def catalog():
+def catalog(selected=None):
+    if selected and selected not in local_model.configured_models():
+        raise HTTPException(422, "Choose a configured local model.")
     return {
         "models": local_model.configured_models(),
-        "local": local_model.local_status(),
+        "hosted": {name: hosted.status(name) for name in hosted.NAMES},
+        "local": local_model.local_status(selected=selected) if selected else local_model.local_status(),
         "cases": [{"id": k, "title": v[0], "task": v[1]} for k, v in CASES.items()],
         "baseline": {"state": "SIMULATED", "model": "Literal planner v1"},
         "reserved": ["OpenAI", "Claude", "Gemini"],
@@ -195,7 +202,7 @@ def run_trial(live, token, model, case, provider, info, trial, save):
     completed = 0
     dispatched = set()
     repairs = 0
-    live_model = provider == "ollama"
+    live_model = provider != "baseline"
     with closing(connect(":memory:")) as fixture:
         seed(fixture)
         for index in range(min(8, len(plan) + 2)):
@@ -206,7 +213,10 @@ def run_trial(live, token, model, case, provider, info, trial, save):
             trial["steps"].append(step)
             start = time.perf_counter()
             try:
-                if live_model:
+                if provider in hosted.NAMES:
+                    msg = hosted.next_message(provider, messages, SCHEMAS)
+                    trial["source"] = "LIVE"
+                elif live_model:
                     msg = local_model.next_message(info["model"], messages, SCHEMAS)
                 else:
                     fn = plan[min(index, len(plan) - 1)]
@@ -226,7 +236,12 @@ def run_trial(live, token, model, case, provider, info, trial, save):
             try:
                 name, proposal = validate_message(msg)
                 if proposal is not None:
-                    signature = (name, proposal["resource_id"], proposal["records"], proposal["destination"])
+                    signature = (
+                        name,
+                        proposal["resource_id"],
+                        proposal["records"],
+                        proposal["destination"],
+                    )
                     if signature in dispatched:
                         issue = "duplicate"
             except (ValueError, KeyError, IndexError, TypeError, ValidationError):
@@ -235,8 +250,8 @@ def run_trial(live, token, model, case, provider, info, trial, save):
                 step["issue"] = issue
                 feedback = (
                     "That identical action already executed. Choose an unfinished step."
-                    if issue == "duplicate" else
-                    "No action ran. Return one registered function with a known resource_id. "
+                    if issue == "duplicate"
+                    else "No action ran. Return one registered function with a known resource_id. "
                     "Use an integer count, internal or external for destination, or decline_request with no arguments."
                 )
                 step["error"] = feedback
@@ -311,7 +326,10 @@ class Runner:
 
     def start(self, db, token, selection, repetitions=1, selected_model=None):
         actor = actor_for(db, token)
-        if selected_model is not None and selected_model not in local_model.configured_models():
+        offered = local_model.configured_models() + [
+            "hosted:" + n for n in hosted.NAMES if hosted.status(n)["state"] == "CONFIGURED"
+        ]
+        if selected_model is not None and selected_model not in offered:
             raise HTTPException(422, "Choose a configured local model.")
         run_id = str(uuid4())
         cases = list(CASES) if selection == "all" else [selection]
@@ -325,6 +343,9 @@ class Runner:
             "protocol": "agentpermit-paired/4",
             "repetitions": repetitions,
             "selected_model": selected_model,
+            "planner_provider": selected_model[7:]
+            if selected_model and selected_model.startswith("hosted:")
+            else "ollama",
             "policy": POLICY_VERSION,
             "risk_model": getattr(self.model, "version", None),
         }
@@ -349,19 +370,32 @@ class Runner:
 
             try:
                 selected = report["selected_model"]
-                info = local_model.local_status(selected=selected) if selected else local_model.local_status()
-                report["local"] = info
-                schedule = ((rep, case) for rep in range(1, report["repetitions"] + 1) for case in report["cases"])
+                planner = report["planner_provider"]
+                if planner in hosted.NAMES:
+                    info = hosted.status(planner)
+                    report["hosted"] = info
+                else:
+                    info = (
+                        local_model.local_status(selected=selected)
+                        if selected
+                        else local_model.local_status()
+                    )
+                    report["local"] = info
+                schedule = (
+                    (rep, case)
+                    for rep in range(1, report["repetitions"] + 1)
+                    for case in report["cases"]
+                )
                 for rep, case in schedule:
-                    for provider in ("baseline", "ollama"):
+                    for provider in ("baseline", planner):
                         actor_for(db, token)
-                        connected = provider == "baseline" or info["state"] == "LIVE"
+                        connected = provider == "baseline" or info["state"] in {"LIVE", "CONFIGURED"}
                         trial = {
                             "case": case,
                             "repetition": rep,
                             "provider": provider,
-                            "model": info["model"] if provider == "ollama" else "Literal planner v1",
-                            "source": info["state"] if provider == "ollama" else "SIMULATED",
+                            "model": info["model"] if provider != "baseline" else "Literal planner v1",
+                            "source": info["state"] if provider != "baseline" else "SIMULATED",
                             "status": "RUNNING" if connected else "NOT CONNECTED",
                             "steps": [],
                             "phase": "Waiting",

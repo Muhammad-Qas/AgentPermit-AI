@@ -14,6 +14,7 @@ class Login(Contract):
 
 
 class Action(Contract):
+    task_id: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,64}$")
     request_id: str = Field(min_length=36, max_length=36)
     tool: str = Field(pattern=r"^[a-z_]{1,40}$")
     resource_id: str = Field(pattern=r"^[a-z0-9-]{1,64}$")
@@ -29,6 +30,55 @@ class Action(Contract):
 class Review(Contract):
     approve: bool
     reason: str = Field(min_length=3, max_length=240)
+
+
+class Registration(Contract):
+    label: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._-]*$")
+
+
+class Lifecycle(Contract):
+    status: Literal["SUSPENDED", "ACTIVE", "REVOKED"]
+
+
+class Grant(Contract):
+    task_id: str = Field(pattern=r"^[a-z0-9-]{1,64}$")
+    resource_id: str = Field(pattern=r"^[a-z0-9-]{1,64}$")
+    tool: Literal["read_document", "create_draft", "export_summary"]
+    minutes: int = Field(ge=1, le=60)
+
+
+class RiskInput(Contract):
+    feature: str
+    observed: float
+    training_median: float
+
+
+class Assessment(Contract):
+    score: float = Field(ge=0, le=1)
+    threshold: float = Field(ge=0, le=1)
+    model_version: str
+    context: list[RiskInput]
+
+
+class ToolResult(Contract):
+    title: str
+    records: int
+    content: str | None = None
+    effect_id: int | None = None
+    tool: str | None = None
+
+
+class DecisionReceipt(Contract):
+    request_id: str
+    policy_version: str
+    policy_allowed: bool
+    risk: Assessment | None
+    review_id: str | None
+    result: ToolResult | None
+    reason: str
+    decision: Literal["ALLOW", "BLOCK", "REVIEW"]
+    execution: str
+    replayed: bool = False
 
 
 class ArenaRun(Contract):

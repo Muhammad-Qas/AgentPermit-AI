@@ -13,14 +13,8 @@ from app.main import create_app
 
 
 @pytest.fixture
-def env(tmp_path, monkeypatch):
-    folder = tmp_path / "arena.sqlite"
-    info = dict(
-        state="LIVE", model="test-double", version="test", digest="test", detail="Injected for test"
-    )
-    monkeypatch.setattr(local_model, "local_status", lambda: info)
-    with TestClient(create_app(folder, ART, Stub()), base_url="http://localhost") as c:
-        yield c, folder, info
+def env(arena_env):
+    return arena_env
 
 
 def final(c, h, rid):
