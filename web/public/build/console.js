@@ -42,7 +42,7 @@ window.addEventListener("hashchange", () => {
 function login(root) {
     root.innerHTML =
         '<div class="login-wrap"><header class="head"><h1>Enter your workspace.</h1><p>Take the controls as an agent operator, or join as the person who reviews a held action.</p></header><form class="card"><h2>Workspace sign in</h2>' +
-            '<label>Demo identity<select name="username"><option value="research">Research operator · Atlas</option><option value="guest">Guest operator · Nova</option><option value="reviewer">Security reviewer · Alpha</option></select></label>' +
+            '<label>Demo identity<select name="username"><option value="research">Research operator · Project Alpha</option><option value="guest">Guest operator · Nova</option><option value="reviewer">Security reviewer · Alpha</option></select></label>' +
             '<p class="identity-note" aria-live="polite"></p><label>Password<input name="password" type="password" required autocomplete="current-password" value="DemoPermit!26"></label>' +
             '<p class="hint">The local demo password is prefilled.</p><button class="primary">Enter workspace ↗</button><p role="status" class="error"></p></form></div>';
     const form = root.querySelector("form");
@@ -50,7 +50,7 @@ function login(root) {
     const describe = () => {
         root.querySelector(".identity-note").textContent =
             {
-                research: "Atlas can read assigned briefs and prepare internal drafts for project Alpha.",
+                research: "The research agent can read assigned briefs and prepare internal drafts for project Alpha.",
                 guest: "Nova has a narrower scope. Try the public handbook, then check a project boundary.",
                 reviewer: "Inspect held requests for project Alpha and approve or reject each one with a reason.",
             }[identity.value] ?? "";
@@ -119,8 +119,26 @@ async function render() {
             ?.focus({ preventScroll: true });
     session.innerHTML =
         "<span>" +
-            esc(person.agent || person.username) +
+            esc(person.role === "RESEARCH"
+                ? "Research Agent"
+                : person.role === "GUEST"
+                    ? "Guest agent"
+                    : person.username) +
             "</span><button>Sign out</button>";
+    const readiness = document.createElement("small");
+    readiness.className = "readiness";
+    readiness.textContent = "Checking classifier…";
+    session.prepend(readiness);
+    void api("health")
+        .then((h) => {
+        readiness.textContent = h.model_ready
+            ? "Classifier ready"
+            : "Classifier unavailable";
+        readiness.dataset.ready = String(h.model_ready);
+    })
+        .catch(() => {
+        readiness.textContent = "Status unavailable";
+    });
     session.querySelector("button").onclick = async (e) => {
         e.currentTarget.disabled = true;
         try {

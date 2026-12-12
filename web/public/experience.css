@@ -1,6 +1,6 @@
 html {
   scroll-behavior: smooth;
-  scroll-padding: 18px;
+  scroll-padding-inline: 18px;
 }
 .hero {
   background-size: 100% 106%;
@@ -181,9 +181,6 @@ html {
   background: #2b75bd;
   transform: scaleX(0);
   transform-origin: left;
-}
-html {
-  scroll-padding-block-start: calc(72px + env(safe-area-inset-top));
 }
 .sample-picker {
   display: flex;

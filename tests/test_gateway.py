@@ -305,3 +305,30 @@ def test_website_assets_served(env):
         res = c.get(path)
         assert res.status_code == 200 and len(res.content) > 100
         assert res.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_explore_is_authenticated_bounded_and_isolated(env):
+    client, path, model = env
+    assert client.post("/api/explore/normal", json={}).status_code == 401
+    assert client.post("/api/explore/normal", headers=login(client, "guest"), json={}).status_code == 403
+    headers = login(client)
+    assert client.post("/api/explore/unknown", headers=headers, json={}).status_code == 422
+    for scenario, outcome in [("normal", "ALLOW"), ("scope", "BLOCK"), ("forbidden", "BLOCK")]:
+        result = client.post("/api/explore/" + scenario, headers=headers, json={}).json()
+        assert result["receipt"]["decision"] == outcome
+        assert result["audit_id"] == 1 and result["requests"] == 1
+        if outcome == "BLOCK":
+            assert result["receipt"]["risk"] is None and result["receipt"]["result"] is None
+    model.p = None
+    held = client.post("/api/explore/suspicious", headers=headers, json={}).json()
+    assert held["requests"] == 1 and held["receipt"]["decision"] == "REVIEW"
+    assert held["receipt"]["result"] is None
+    db = connect(path)
+    try:
+        db.execute("DELETE FROM acl WHERE agent='atlas' AND resource_id='project-01'")
+    finally:
+        db.close()
+    revoked = client.post("/api/explore/normal", headers=headers, json={}).json()["receipt"]
+    assert revoked["decision"] == "BLOCK" and revoked["risk"] is None
+    assert effects(path) == 0
+    assert client.get("/api/audit", headers=headers).json() == []

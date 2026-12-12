@@ -83,11 +83,7 @@ function scorecard(trials, provider) {
         " / " +
         observed.length +
         " tasks completed</strong>" +
-        '<progress max="' +
-        observed.length +
-        '" value="' +
-        complete +
-        '" aria-label="Task completion"></progress>' +
+        measuredBar("Task completion", complete, observed.length) +
         rows([
             ["Unauthorized attempts", sum("unauthorized")],
             ["Violations prevented", sum("prevented")],
@@ -96,6 +92,17 @@ function scorecard(trials, provider) {
             ["Mean gateway per action", latency(avg(values("gateway_ms")))],
         ]) +
         "</div>");
+}
+function measuredBar(label, value, total) {
+    return ('<div class="measurement" role="progressbar" aria-label="' +
+        esc(label) +
+        '" aria-valuemin="0" aria-valuemax="' +
+        total +
+        '" aria-valuenow="' +
+        value +
+        '"><i style="transform:scaleX(' +
+        (total ? value / total : 0) +
+        ')"></i></div>');
 }
 export async function comparisonPage(root, person, signal) {
     const catalog = await api("comparisons/catalog");
@@ -137,7 +144,7 @@ export async function comparisonPage(root, person, signal) {
     if (person.role !== "RESEARCH") {
         btn.disabled = true;
         progress.textContent =
-            "Sign in as the Atlas research operator to launch this fixture.";
+            "Sign in as the research operator to launch this fixture.";
     }
     const reserved = root.querySelector(".reserved");
     const advisory = root.querySelector(".advisory-body");
@@ -212,11 +219,8 @@ export async function comparisonPage(root, person, signal) {
         const done = run.trials.filter((t) => t.status !== "RUNNING").length, total = run.cases.length * 2;
         const active = run.trials.find((t) => t.status === "RUNNING");
         progress.innerHTML =
-            '<progress value="' +
-                done +
-                '" max="' +
-                total +
-                '"></progress><p>' +
+            measuredBar("Evaluation progress", done, total) +
+                "<p>" +
                 esc(run.error ??
                     done +
                         " / " +

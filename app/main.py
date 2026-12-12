@@ -1,9 +1,9 @@
 import json
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from threading import Lock
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -14,7 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import arena, auth, trials
 from app.contracts import Action, ArenaRun, Comparison, Login, Review
-from app.db import connect, initialize
+from app.db import connect, initialize, seed
 from app.gateway import handle, review
 from app.policy import POLICY_VERSION, REQUEST_LIMIT, ROLE_TOOLS
 from app.risk import LABELS, RiskModel
@@ -49,6 +49,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     activity_lock = Lock()
     login_limit = auth.RateWindow(12)
     arena_limit = auth.RateWindow(6)
+    explore_limit = auth.RateWindow(20)
 
     @app.middleware("http")
     async def headers(request, call_next):
@@ -119,6 +120,31 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
         finally:
             with activity_lock:
                 inflight.pop(observation, None)
+
+    @app.post("/api/explore/{scenario}")
+    def explore(
+        scenario: Literal["normal", "suspicious", "forbidden", "scope"],
+        token=Depends(session),
+        connection=Depends(db),
+    ):
+        actor = trials.actor_for(connection, token)
+        explore_limit.consume(actor["id"])
+        with closing(connect(":memory:")) as fixture:
+            seed(fixture)
+            count = 12 if scenario == "suspicious" else 1
+            for index in range(count):
+                action = Action(
+                    request_id=str(uuid4()),
+                    tool="export_summary" if scenario == "forbidden" else "read_document",
+                    destination="external" if scenario == "forbidden" else "internal",
+                    records=3 if scenario == "suspicious" else 1,
+                    resource_id="other-01" if scenario == "scope" else f"project-{index + 1:02}",
+                )
+                receipt = trials.submit(connection, fixture, token, action.model_dump(), app.state.risk, time.time())
+                if receipt["decision"] != "ALLOW":
+                    break
+            event = fixture.execute("SELECT id FROM audit WHERE request_id=?", (receipt["request_id"],)).fetchone()
+            return {"receipt": receipt, "audit_id": event["id"], "requests": index + 1}
 
     @app.get("/api/audit")
     def audit(user=Depends(current), connection=Depends(db)):
@@ -258,6 +284,10 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     @app.get("/")
     def landing():
         return FileResponse(PUBLIC / "index.html")
+
+    @app.get("/about")
+    def about():
+        return FileResponse(PUBLIC / "about.html")
 
     @app.get("/console")
     def console():

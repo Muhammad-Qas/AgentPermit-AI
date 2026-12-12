@@ -1,3 +1,5 @@
+import { people } from "./people.js";
+import { marquee } from "./marquee.js";
 import { journey } from "./journey.js";
 import { liveFlow, guardPreview } from "./flow.js";
 liveFlow(document.querySelector("#live-flow"));
@@ -70,3 +72,6 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
         });
     });
 }
+people(document.getElementById("team"), false);
+marquee(document.getElementById("technology-ribbon"));
+marquee(document.getElementById("provider-ribbon"), true);

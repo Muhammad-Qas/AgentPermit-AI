@@ -124,14 +124,18 @@ test(
         .locator(".core-scene img")
         .first()
         .evaluate((el) => getComputedStyle(el).transform);
-    await page.waitForFunction(
-      () => document.querySelector(".core-scene img").getAnimations().some(a=>a.effect?.getKeyframes().some(frame=>frame.transform)),
+    await page.waitForFunction(() =>
+      document
+        .querySelector(".core-scene img")
+        .getAnimations()
+        .some((a) => a.effect?.getKeyframes().some((frame) => frame.transform)),
     );
     const initialDisc = await discTransform();
     await page.evaluate(() => scrollTo({ top: 420, behavior: "instant" }));
     await page.waitForFunction(
       (before) =>
-        getComputedStyle(document.querySelector(".core-scene img")).transform !== before,
+        getComputedStyle(document.querySelector(".core-scene img"))
+          .transform !== before,
       initialDisc,
     );
     await chapters.getByRole("link", { name: "Guard" }).focus();
@@ -143,7 +147,8 @@ test(
     );
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.waitForFunction(
-      () => document.querySelector(".core-scene img").getAnimations().length === 0,
+      () =>
+        document.querySelector(".core-scene img").getAnimations().length === 0,
     );
     assert.equal(await discTransform(), "none");
     await chapters.getByRole("link", { name: "Overview" }).click();
@@ -215,9 +220,13 @@ test(
       /False positives/,
     );
     await page.getByLabel("Validation metric").selectOption("f1");
-    await page.getByLabel("Session split").selectOption("test");
+    await page
+      .getByRole("combobox", { name: /Session split/ })
+      .selectOption("test");
     await page.getByText("Which inputs influenced the forest?").click();
-    assert.ok((await page.locator(".data-lower details meter").count()) > 0);
+    assert.ok(
+      (await page.locator(".data-lower details .chart-row svg").count()) > 0,
+    );
     await page.getByRole("link", { name: "Access policy" }).click();
     const roles = page.getByLabel("Show role");
     await roles.selectOption({ index: 1 });
@@ -287,6 +296,10 @@ test(
     await page.getByRole("button", { name: "Launch request" }).waitFor();
     await fits();
     await capture("mobile-landing");
+    await page
+      .getByRole("button", { name: "Select passage", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Open Guard", exact: true }).click();
     await page.getByRole("button", { name: "Scan this sample" }).click();
     await page
       .getByText("Preview result · External transfer language")
@@ -299,11 +312,19 @@ test(
       .getByLabel("Fictional passage")
       .selectOption({ label: "Internal brief" });
     assert.equal(await page.locator(".guard-demo mark").count(), 0);
+    await page
+      .getByRole("button", { name: "Select passage", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Open Guard", exact: true }).click();
     await page.getByRole("button", { name: "Scan this sample" }).click();
     await page.getByText("Preview result · No matching phrases").waitFor();
     await page
       .getByLabel("Fictional passage")
       .selectOption({ label: "Approval request" });
+    await page
+      .getByRole("button", { name: "Select passage", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Open Guard", exact: true }).click();
     await page.getByRole("button", { name: "Scan this sample" }).click();
     assert.equal(
       await page.locator(".guard-demo mark").innerText(),
@@ -312,6 +333,10 @@ test(
     await page
       .getByLabel("Fictional passage")
       .selectOption({ label: "Sensitive information" });
+    await page
+      .getByRole("button", { name: "Select passage", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Open Guard", exact: true }).click();
     await page.getByRole("button", { name: "Scan this sample" }).click();
     assert.equal(
       await page.locator(".guard-demo mark").innerText(),

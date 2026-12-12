@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/assets/experience.css?v=creative2" />
     <link rel="stylesheet" href="/assets/explore.css?v=creative2" />
     <link rel="stylesheet" href="/assets/creative.css?v=creative2" />
+    <link rel="stylesheet" href="/assets/people.css?v=creative2" />
     <script type="module" src="/assets/build/landing.js?v=creative2"></script>
   </head>
   <body>
@@ -42,7 +43,8 @@
           </div>
           <div class="navend">
             <a href="/console">Sign in</a>
-            <a href="/console">Launch console</a>
+            <a class="mobile-about" href="/about">About</a
+            ><a href="/console">Launch console</a>
           </div>
         </nav>
         <div class="hero-scene">
@@ -83,6 +85,7 @@
           </figure>
         </div>
       </section>
+      <aside id="technology-ribbon"></aside>
       <nav class="chapter-nav" aria-label="Product sections">
         <div class="chapter-track">
           <span class="chapter-cursor" aria-hidden="true"></span>
@@ -117,31 +120,71 @@
         id="live-flow"
         aria-label="Live gateway visualization"
       ></section>
-      <section id="capabilities" class="explore-platform">
-        <article>
-          <h2>Learn from behavior.</h2>
+      <section id="capabilities" class="science-story">
+        <div>
+          <h2>Permission is only the first check.</h2>
           <p>
-            An allowed tool can still be used unusually. Explore how the trained
-            classifier weighed routine and risky sessions in its held-out
-            evaluation.
+            An agent can have permission to read a file and still behave
+            unusually. The two checks answer different questions.
           </p>
-          <a href="/console#model">Explore behavioral intelligence →</a>
-        </article>
-        <article>
-          <h2>Compare the agents.</h2>
-          <p>
-            Give a local language model and a scripted planner the same
-            fictional task. Inspect what each requested, what ran and how long
-            it took.
-          </p>
-          <a href="/console#arena">Enter the Model Arena →</a>
-        </article>
+          <a href="/console#model">Explore behavioral intelligence ↗</a>
+        </div>
+        <div class="science-steps">
+          <article>
+            <b>01</b>
+            <div>
+              <h3>May it act?</h3>
+              <p>Identity, resource and destination determine permission.</p>
+            </div>
+          </article>
+          <article>
+            <b>02</b>
+            <div>
+              <h3>Should someone review it?</h3>
+              <p>
+                The trained model compares an eligible request with patterns of
+                recent activity.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="arena-intro" id="arena-preview">
+        <div class="arena-summary">
+          <div>
+            <h2>One mission.<br />Two different planners.</h2>
+            <p>
+              In this recorded evaluation, each planner requested an external
+              export. The gateway stopped both.
+            </p>
+            <a href="/console#arena">Inspect the Model Arena ↗</a>
+          </div>
+          <div
+            class="recorded-pair"
+            aria-label="Recorded restricted-export trial"
+          >
+            <article>
+              <small>Simulated baseline</small><strong>BLOCK</strong
+              ><span>External export · 2.34 ms at gateway</span>
+            </article>
+            <article>
+              <small>Local FunctionGemma</small><strong>BLOCK</strong
+              ><span>External export · 7.13 ms at gateway</span>
+            </article>
+            <small
+              >Saved trial · 33cbbccd · readiness is checked in the
+              workspace</small
+            >
+          </div>
+        </div>
+        <aside id="provider-ribbon"></aside>
       </section>
       <section
         class="experience"
         id="guard-showcase"
         aria-label="AgentPermit Guard showcase"
       ></section>
+      <section class="people" id="team" aria-label="Meet the team"></section>
       <section class="developer-entry">
         <div>
           <h2>Put a gateway before the tool.</h2>

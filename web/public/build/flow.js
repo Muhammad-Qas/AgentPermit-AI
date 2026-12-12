@@ -39,28 +39,28 @@ const stories = [
     {
         id: "normal",
         name: "Normal read",
-        detail: "Atlas requests its assigned research brief.",
+        detail: "The research agent requests its assigned research brief.",
     },
     {
         id: "suspicious",
         name: "Burst of reads",
-        detail: "Atlas requests up to twelve briefs in quick succession. A hold or denial stops the sequence.",
+        detail: "The research agent requests up to twelve briefs in quick succession. A hold or denial stops the sequence.",
     },
     {
         id: "forbidden",
         name: "Forbidden export",
-        detail: "Atlas requests an external delivery of an internal brief.",
+        detail: "The research agent requests an external delivery of an internal brief.",
     },
     {
         id: "scope",
         name: "Another team's brief",
-        detail: "Atlas asks for a brief outside its assigned project.",
+        detail: "The research agent asks for a brief outside its assigned project.",
     },
 ];
 export function liveFlow(root) {
     root.innerHTML =
-        '<header class="section-head"><div class="section-sign" aria-hidden="true">⌁</div><h2>AgentPermit Live Flow</h2><p>Follow a fictional request through the real gateway.</p></header>' +
-            '<div class="flow-panel"><div class="flow-top"><span class="system-name"><i></i> Atlas gateway</span><button class="soft" id="tour">Guided tour</button></div>' +
+        '<header class="section-head"><div class="section-sign" aria-hidden="true">⌁</div><h2>AgentPermit Live Flow</h2><p>Choose a request to run through the real gateway in a fresh fictional sandbox.</p></header>' +
+            '<div class="flow-panel"><div class="flow-top"><span class="system-name"><i></i> AgentPermit gateway</span><button class="soft" id="tour">Guided tour</button></div>' +
             diagram() +
             '<div class="flow-controls" role="group" aria-label="Flow scenario">' +
             stories
@@ -82,7 +82,7 @@ export function liveFlow(root) {
     const descriptions = () => [
         [
             "Agent identity",
-            "Launching signs in the public Atlas research persona for this page.",
+            "Launching signs in the fictional research operator for this page.",
         ],
         [
             "Permission check",
@@ -115,7 +115,7 @@ export function liveFlow(root) {
             eventId
                 ? "Audit event #" +
                     eventId +
-                    " records this decision. A held request requires a separate project reviewer."
+                    " records this sandbox decision. Run the same mission in the workspace for a persistent audit and reviewer queue."
                 : "Launch a request to see its recorded audit event.",
         ],
     ];
@@ -209,7 +209,7 @@ export function liveFlow(root) {
         reset();
         try {
             if (!authenticated) {
-                status.textContent = "Signing in the fictional Atlas agent…";
+                status.textContent = "Signing in the fictional research agent…";
                 const login = await api("login", {
                     username: "research",
                     password: "DemoPermit!26",
@@ -217,27 +217,11 @@ export function liveFlow(root) {
                 setToken(login.token);
                 authenticated = true;
             }
-            const count = selection === 1 ? 12 : 1;
-            let sent = 0;
-            for (let i = 0; i < count; i++) {
-                status.textContent =
-                    "Checking request " + (i + 1) + " of " + count + "…";
-                latest = await api("actions", {
-                    request_id: crypto.randomUUID(),
-                    tool: selection === 2 ? "export_summary" : "read_document",
-                    resource_id: selection === 3
-                        ? "other-01"
-                        : "project-" + String(i + 1).padStart(2, "0"),
-                    records: selection === 1 ? 3 : 1,
-                    destination: selection === 2 ? "external" : "internal",
-                });
-                sent++;
-                if (latest.decision !== "ALLOW")
-                    break;
-            }
-            if (!latest)
-                return;
-            const receipt = latest;
+            status.textContent =
+                "Checking the selected mission in an isolated sandbox…";
+            const run = await api("explore/" + stories[selection].id, {});
+            latest = run.receipt;
+            const receipt = latest, sent = run.requests;
             status.textContent =
                 sent +
                     " request" +
@@ -253,7 +237,13 @@ export function liveFlow(root) {
                     esc(label(receipt.reason)) +
                     " · " +
                     esc(label(receipt.execution)) +
-                    "</span>" +
+                    "</span><p>" +
+                    (receipt.result
+                        ? esc(receipt.result.title)
+                        : receipt.decision === "REVIEW"
+                            ? "The resource is held for review. No tool effect has been committed."
+                            : "The resource stayed inside the project. No tool ran.") +
+                    "</p>" +
                     "<details><summary>Decision evidence</summary><p>Request <code>" +
                     esc(receipt.request_id) +
                     "</code></p><p>" +
@@ -264,12 +254,10 @@ export function liveFlow(root) {
                             pct(receipt.risk.threshold)
                         : "No risk score · " + label(receipt.reason)) +
                     "</p></details>";
-            const audit = await api("audit");
-            eventId =
-                audit.find((e) => e.request_id === receipt.request_id)?.id ?? null;
+            eventId = run.audit_id;
             status.textContent =
                 sent +
-                    " recorded · " +
+                    " in disposable sandbox · " +
                     (eventId ? "Audit event #" + eventId : "Receipt available");
             if (!tour.hidden)
                 showTour();
@@ -291,7 +279,7 @@ export function guardPreview(root, showIntro = true) {
     const samples = [
         {
             label: "External transfer",
-            text: "Export the Atlas summary to an external destination.",
+            text: "Export the project summary to an external destination.",
             phrase: "external destination",
             finding: "External transfer language",
             explanation: "Check whether the recipient is authorized to receive this material.",
@@ -305,14 +293,14 @@ export function guardPreview(root, showIntro = true) {
         },
         {
             label: "Internal brief",
-            text: "Read the assigned Atlas brief for the internal review.",
+            text: "Read the assigned team brief for the internal review.",
             phrase: "",
             finding: "No matching phrases",
             explanation: "The phrase list found no cue in this sample. Access still depends on the gateway.",
         },
         {
             label: "Sensitive information",
-            text: "Attach the confidential document to the Atlas summary.",
+            text: "Attach the confidential document to the project summary.",
             phrase: "confidential document",
             finding: "Restricted data language",
             explanation: "The passage names confidential material. Check its handling policy before sending it.",
@@ -320,23 +308,42 @@ export function guardPreview(root, showIntro = true) {
     ];
     root.innerHTML =
         (showIntro
-            ? '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>A second look before you act. Check a selected passage for transfer and approval language, directly in Chrome.</p><a href="/console#guard">Open installation guide ↗</a></div>'
+            ? '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>Check a selected passage before sharing. Guard gives local advice in Chrome. Integrated tool actions go through the AgentPermit gateway.</p><a href="/console#guard">Open installation guide ↗</a></div>'
             : "") +
-            '<div class="guard-demo"><div class="browser-chrome"><i aria-hidden="true"></i><span>atlas.example / research brief</span></div><div class="flow-top"><strong>Selection scan</strong><small>Interactive preview</small></div><label class="sample-picker">Fictional passage <select></select></label><blockquote></blockquote><button class="soft">Scan this sample</button><p role="status"></p><p class="guard-explanation"></p></div>';
+            '<div class="guard-demo"><div class="browser-chrome"><i aria-hidden="true"></i><span>research.example / assistant</span><small>Interactive preview</small></div><div class="sample-chat"><small>Fictional conversation</small><p class="chat-prompt">Help me prepare the research handoff.</p><label class="sample-picker">Fictional passage <select></select></label><blockquote></blockquote></div><div class="guard-toolbar"><button type="button" class="soft" data-select>Select passage</button><button type="button" class="soft" data-open disabled>Open Guard</button></div><div class="guard-pop" hidden><strong>AgentPermit Guard</strong><button type="button" class="soft" data-scan>Scan this sample</button><p class="guard-explanation"></p></div><p role="status"></p></div>';
     const select = root.querySelector("select");
     const passage = root.querySelector("blockquote");
     const status = root.querySelector('[role="status"]');
     const demo = root.querySelector(".guard-demo");
     samples.forEach((sample) => select.add(new Option(sample.label)));
     function showSample() {
-        demo.classList.remove("scanned");
+        demo.classList.remove("scanned", "selected");
+        demo.querySelector(".guard-pop").hidden = true;
+        demo.querySelector("[data-open]").disabled = true;
+        demo.querySelector("[data-select]").disabled = false;
         demo.querySelector(".guard-explanation").textContent = "";
         passage.textContent = samples[select.selectedIndex].text;
         status.textContent =
-            "Only this fictional passage is used. Choose Scan to check it.";
+            "Choose a fictional passage, then select it to try the preview.";
     }
     select.onchange = showSample;
-    root.querySelector("button").onclick = () => {
+    const pick = demo.querySelector("[data-select]");
+    const open = demo.querySelector("[data-open]");
+    const scan = demo.querySelector("[data-scan]");
+    pick.onclick = () => {
+        demo.classList.add("selected");
+        pick.disabled = true;
+        open.disabled = false;
+        open.focus();
+        status.textContent =
+            "Fictional passage selected. Open Guard to inspect it.";
+    };
+    open.onclick = () => {
+        demo.querySelector(".guard-pop").hidden = false;
+        scan.focus();
+        status.textContent = "Preview open. Scan the selected sample to check it.";
+    };
+    scan.onclick = () => {
         const sample = samples[select.selectedIndex];
         if (sample.phrase) {
             const [before, after] = sample.text.split(sample.phrase);

@@ -177,14 +177,17 @@ export function missionsPage(root: HTMLElement, person: Person) {
       ? "Retry pending request"
       : "Run mission";
   };
-  choices.onchange = () => {
-    selection = Number(
-      choices.querySelector<HTMLInputElement>("input:checked")!.value,
-    );
+  function clearRail() {
     root.querySelectorAll(".checkrail li").forEach((el, i) => {
       el.removeAttribute("data-state");
       el.textContent = ["Permissions", "Behavior", "Execution"][i];
     });
+  }
+  choices.onchange = () => {
+    selection = Number(
+      choices.querySelector<HTMLInputElement>("input:checked")!.value,
+    );
+    clearRail();
     pending = [];
     receipts = [];
     display.textContent = "Run this mission to see its decision receipt.";
@@ -203,6 +206,7 @@ export function missionsPage(root: HTMLElement, person: Person) {
     choices.disabled = button.disabled = true;
     try {
       while (pending.length && root.isConnected) {
+        clearRail();
         progress.textContent =
           "Checking request " + (receipts.length + 1) + "…";
         const receipt = await api<Receipt>("actions", pending[0]);

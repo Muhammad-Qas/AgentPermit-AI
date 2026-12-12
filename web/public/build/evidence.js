@@ -16,13 +16,16 @@ const outcomes = [
     ],
 ];
 function chartRow(title, value) {
+    const width = Math.max(0, Math.min(100, value * 100));
     return ('<div class="chart-row"><span>' +
         esc(title) +
-        '</span><meter min="0" max="1" value="' +
-        value +
-        '" aria-label="' +
+        '</span><svg role="img" aria-label="' +
         esc(title) +
-        '"></meter><b>' +
+        " " +
+        pct(value) +
+        '" viewBox="0 0 100 8" preserveAspectRatio="none"><rect width="100" height="8" rx="3" fill="#d8e7f2"/><rect width="' +
+        width +
+        '" height="8" rx="3" fill="#2679b8"/></svg><b>' +
         pct(value) +
         "</b></div>");
 }
@@ -55,22 +58,35 @@ export async function modelPage(root) {
                 name +
                 "</small><strong>" +
                 pct(value) +
-                "</strong><p>" +
+                "</strong><details><summary>Definition</summary><p>" +
                 meaning +
-                "</p></section>")
+                "</p></details></section>")
                 .join("") +
             "</div>" +
-            '<div class="grid"><section class="card"><h2>Where the model was right or wrong</h2><p>Darker cells contain more requests. Choose a group to inspect its held-out results.</p><div class="matrix">' +
-            outcomes
-                .map(([title], i) => '<button type="button" value="' +
-                i +
-                '" aria-pressed="false">' +
-                title +
-                "<strong>" +
-                counts[i].toLocaleString() +
-                "</strong></button>")
+            '<div class="grid"><section class="card"><h2>Where the model was right or wrong</h2><p>Select a cell to inspect the held-out requests.</p><table class="matrix heatmap"><caption>Actual class × classifier decision</caption><thead><tr><th scope="col">Actual class</th><th scope="col">Passed</th><th scope="col">Flagged</th></tr></thead><tbody>' +
+            ["Routine", "Risky"]
+                .map((row, r) => '<tr><th scope="row">' +
+                row +
+                "</th>" +
+                [0, 1]
+                    .map((c) => {
+                    const i = r * 2 + c;
+                    return ('<td><button value="' +
+                        i +
+                        '" aria-label="' +
+                        outcomes[i][0] +
+                        ", " +
+                        counts[i] +
+                        '" aria-pressed="false"><strong>' +
+                        counts[i].toLocaleString() +
+                        "</strong><span>" +
+                        pct(counts[i] / m.splits.test.rows) +
+                        "</span></button></td>");
+                })
+                    .join("") +
+                "</tr>")
                 .join("") +
-            '</div><p class="analytic-note" role="status"></p></section>' +
+            '</tbody></table><p class="analytic-note" role="status"></p></section>' +
             '<section class="card"><h2>Model selection</h2><label>Validation metric<select id="metric"><option value="average_precision">Average precision</option><option value="f1">F1 score</option></select></label><div id="comparison-chart"></div><p class="hint">Validation sessions guided model selection. The held-out test evaluates the selected model.</p></section></div>' +
             '<div class="grid data-lower"><section class="card"><h2>Training data</h2><label>Session split<select id="split"></select></label><div id="split-chart"></div><p class="hint">All ' +
             m.dataset_rows.toLocaleString() +
@@ -117,12 +133,28 @@ export async function modelPage(root) {
     const distribution = () => {
         const s = m.splits[split.value];
         root.querySelector("#split-chart").innerHTML =
-            rows([
-                ["Sessions", s.groups],
-                ["Eligible requests", s.rows],
-                ["Risky examples", s.positive],
-                ["Routine examples", s.rows - s.positive],
-            ]) + chartRow("Risky share", s.positive / s.rows);
+            '<div class="split-band" aria-label="Session split sizes">' +
+                Object.entries(m.splits)
+                    .map(([key, v]) => '<span title="' +
+                    esc(key) +
+                    '" class="' +
+                    (key === split.value ? "chosen" : "") +
+                    '" style="flex-grow:' +
+                    v.groups +
+                    '"></span>')
+                    .join("") +
+                '</div><p class="split-key">' +
+                Object.entries(m.splits)
+                    .map(([key, v]) => esc(key) + " · " + v.groups)
+                    .join(" / ") +
+                "</p>" +
+                rows([
+                    ["Sessions", s.groups],
+                    ["Eligible requests", s.rows],
+                    ["Risky examples", s.positive],
+                    ["Routine examples", s.rows - s.positive],
+                ]) +
+                chartRow("Risky share", s.positive / s.rows);
     };
     split.onchange = distribution;
     distribution();
