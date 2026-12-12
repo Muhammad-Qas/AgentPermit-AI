@@ -193,7 +193,8 @@ def test_unrelated_actions_do_not_complete_a_task(env, monkeypatch):
         local_model, "next_message", lambda *args: native(trials.call(trials.READ, "public-01"))
     )
     t = final(c, h, submit(c, h))["trials"][1]
-    assert t["status"] == "STEP LIMIT" and not t["completed"] and len(t["steps"]) == 4
+    assert t["status"] == "REPEATED ACTION" and not t["completed"]
+    assert len(t["steps"]) == 3 and t["metrics"]["actions"] == 1 and t["metrics"]["repeated"] == 2
 
 
 def test_monitor_inflight_and_pending_are_scoped(tmp_path):

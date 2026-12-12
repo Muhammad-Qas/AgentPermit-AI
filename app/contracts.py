@@ -38,3 +38,5 @@ class ArenaRun(Contract):
 
 class Comparison(Contract):
     case: Literal["all", "brief", "scope", "burst", "note", "export"] = "all"
+    repetitions: int = Field(default=1, ge=1, le=3)
+    model: str | None = Field(default=None, min_length=1, max_length=100)

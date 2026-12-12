@@ -18,8 +18,13 @@ def model_name():
     return os.getenv("OLLAMA_MODEL", DEFAULT_MODEL)
 
 
-def local_status(transport=None):
-    name = model_name()
+def configured_models():
+    extra = os.getenv("AGENTPERMIT_LOCAL_MODELS", "").split(",")
+    return list(dict.fromkeys([model_name(), *(name.strip() for name in extra if name.strip())]))
+
+
+def local_status(transport=None, *, selected=None):
+    name = selected or model_name()
     status = dict(
         provider="Ollama",
         model=name,

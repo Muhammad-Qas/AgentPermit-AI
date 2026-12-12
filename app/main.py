@@ -224,7 +224,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     def start_comparison(body: Comparison, token=Depends(session), connection=Depends(db)):
         actor = trials.actor_for(connection, token)
         arena_limit.consume(actor["id"])
-        return app.state.runner.start(connection, token, body.case)
+        return app.state.runner.start(connection, token, body.case, body.repetitions, body.model)
 
     @app.get("/api/comparisons/latest")
     def latest_comparison(user=Depends(current), connection=Depends(db)):

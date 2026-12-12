@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 
 
-def evaluate(port, output):
+def evaluate(port, output, repetitions=1):
     with httpx.Client(base_url=f"http://127.0.0.1:{port}/api", trust_env=False, timeout=15) as client:
         session = (
             client.post("/login", json={"username": "research", "password": "DemoPermit!26"})
@@ -19,7 +19,7 @@ def evaluate(port, output):
         try:
             catalog = client.get("/comparisons/catalog").raise_for_status().json()
             print("Local provider", catalog["local"], flush=True)
-            rid = client.post("/comparisons", json={"case": "all"}).raise_for_status().json()["id"]
+            rid = client.post("/comparisons", json={"case": "all", "repetitions": repetitions}).raise_for_status().json()["id"]
             last = None
             while True:
                 run = client.get("/comparisons/" + rid).raise_for_status().json()
@@ -58,6 +58,7 @@ def evaluate(port, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--repetitions", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--output", type=Path, default=Path("instance/comparison.json"))
     args = parser.parse_args()
-    raise SystemExit(0 if evaluate(args.port, args.output) else 1)
+    raise SystemExit(0 if evaluate(args.port, args.output, args.repetitions) else 1)
