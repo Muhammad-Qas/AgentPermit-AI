@@ -1,11 +1,4 @@
-import {
-  api,
-  type Audit,
-  type Catalog,
-  type Finding,
-  type Metrics,
-  type Review,
-} from "./api.js";
+import { api, type Metrics, type Review } from "./api.js";
 import {
   esc,
   head,
@@ -17,61 +10,6 @@ import {
   tag,
   time,
 } from "./ui.js";
-
-export function auditPage(root: HTMLElement, signal: AbortSignal) {
-  root.innerHTML =
-    head(
-      "Audit stream",
-      "Scoped decisions from your gateway, refreshed every four seconds.",
-    ) +
-    '<section class="card"><h2>Recent activity</h2><p id="updated" role="status" class="hint"></p><div id="events"></div></section>';
-  const status = root.querySelector<HTMLElement>("#updated")!;
-  const events = root.querySelector<HTMLElement>("#events")!;
-  let timer = 0;
-  async function refresh() {
-    try {
-      const list = await api<Audit[]>("audit");
-      if (signal.aborted) return;
-      events.innerHTML = list.length
-        ? table(
-            [
-              "Time",
-              "Agent",
-              "Tool",
-              "Decision",
-              "Reason",
-              "Execution",
-              "Score",
-              "Request",
-            ],
-            list.map((e) => [
-              time(e.ts),
-              e.agent,
-              label(e.tool),
-              e.decision,
-              label(e.reason),
-              label(e.execution),
-              e.score === null ? "—" : pct(e.score),
-              e.request_id,
-            ]),
-          )
-        : '<p class="empty">No decisions recorded in this scope yet.</p>';
-      status.textContent =
-        "Updated " +
-        new Date().toLocaleTimeString() +
-        " · Latest " +
-        list.length +
-        " events";
-    } catch (error) {
-      status.textContent = message(error);
-    }
-    if (!signal.aborted) timer = window.setTimeout(refresh, 4000);
-  }
-  signal.addEventListener("abort", () => window.clearTimeout(timer), {
-    once: true,
-  });
-  void refresh();
-}
 
 export async function reviewsPage(root: HTMLElement) {
   root.innerHTML =
@@ -203,71 +141,6 @@ export async function modelPage(root: HTMLElement) {
       ]),
     ) +
     '<p class="hint">These measures describe the seeded simulation. Real-world performance is unknown.</p></section></div>';
-}
-
-export async function arenaPage(root: HTMLElement) {
-  const catalog = await api<Catalog>("arena");
-  root.innerHTML =
-    head(
-      "Evaluation arena",
-      "Compare advisory verdicts against the expected decision for a fixed fictional case.",
-    ) +
-    '<div class="grid"><form class="card"><h2>Run a case</h2><label>Policy case<select name="case"></select></label><p class="muted" id="scenario"></p><label>Evaluator<select name="provider"></select></label>' +
-    '<p class="hint" id="source"></p><button class="primary">Evaluate case</button><p role="status" id="feedback"></p></form><section class="card"><h2>Session comparisons</h2><div id="results"><p>Run evaluators on the same case to compare their verdicts.</p></div></section></div>';
-  const form = root.querySelector("form")!;
-  const cases = form.elements.namedItem("case") as HTMLSelectElement;
-  const providers = form.elements.namedItem("provider") as HTMLSelectElement;
-  catalog.cases.forEach((c) => cases.add(new Option(c.title, c.id)));
-  catalog.providers.forEach((p) => {
-    const option = new Option(
-      p.label + (p.enabled ? "" : " · unconfigured"),
-      p.id,
-    );
-    option.disabled = !p.enabled;
-    providers.add(option);
-  });
-  const detail = () => {
-    root.querySelector("#scenario")!.textContent =
-      catalog.cases[cases.selectedIndex].scenario;
-    root.querySelector("#source")!.textContent =
-      providers.value === "fixture"
-        ? "Simulated baseline. Returns REVIEW for every case."
-        : "Sends only the displayed fictional case to the configured model. Hosted providers may charge per call.";
-  };
-  cases.onchange = providers.onchange = detail;
-  detail();
-  const findings: Finding[] = [];
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const btn = form.querySelector("button")!;
-    btn.disabled = cases.disabled = providers.disabled = true;
-    const feedback = root.querySelector<HTMLElement>("#feedback")!;
-    feedback.textContent = "Waiting for evaluator…";
-    try {
-      findings.unshift(
-        await api<Finding>("arena", {
-          case: cases.value,
-          provider: providers.value,
-        }),
-      );
-      root.querySelector("#results")!.innerHTML = table(
-        ["Case", "Evaluator", "Source", "Verdict", "Expected", "Aligned"],
-        findings.map((f) => [
-          f.title,
-          f.model,
-          f.source,
-          f.verdict,
-          f.expected,
-          f.match ? "Yes" : "No",
-        ]),
-      );
-      feedback.textContent = "Evaluation complete.";
-    } catch (error) {
-      feedback.textContent = message(error);
-    } finally {
-      btn.disabled = cases.disabled = providers.disabled = false;
-    }
-  };
 }
 
 export function guardPage(root: HTMLElement) {

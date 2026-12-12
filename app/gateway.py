@@ -111,12 +111,12 @@ def audit(db, actor, action, resource, now, receipt, reviewer=None):
     )
 
 
-def handle(db, token_hash, action, model):
+def handle(db, token_hash, action, model, *, event_time=None):
     with transaction(db):
         actor = identity(db, token_hash)
         if actor["role"] not in {"GUEST", "RESEARCH"}:
             raise HTTPException(403, "An agent session is required.")
-        now = time.time()
+        now = time.time() if event_time is None else event_time
         key = (actor["id"], actor["agent"], action["request_id"])
         digest = fingerprint(action)
         old = db.execute(

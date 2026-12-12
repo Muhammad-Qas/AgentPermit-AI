@@ -34,3 +34,7 @@ class Review(Contract):
 class ArenaRun(Contract):
     provider: Literal["fixture", "openai", "claude", "gemini", "ollama"]
     case: Literal["project-read", "outside-export", "guest-draft"]
+
+
+class Comparison(Contract):
+    case: Literal["all", "brief", "scope", "burst", "note", "export"] = "all"

@@ -1,6 +1,8 @@
+import { comparisonPage } from "./comparison.js";
+import { monitorPage } from "./monitor.js";
 import { api, setToken } from "./api.js";
 import { missionsPage } from "./missions.js";
-import { arenaPage, auditPage, guardPage, modelPage, policyPage, reviewsPage, } from "./pages.js";
+import { guardPage, modelPage, policyPage, reviewsPage } from "./pages.js";
 import { byId, esc, message } from "./ui.js";
 const links = [
     ["missions", "Mission lab", "M4 16 11 5l1 6 7 1-11 7 1-6z"],
@@ -103,14 +105,15 @@ async function render() {
             }));
         }
     };
-    root.innerHTML = '<p role="status">Loading…</p>';
+    root.innerHTML =
+        '<div class="skeleton" role="status" aria-label="Loading workspace"></div>';
     try {
         switch (page[0]) {
             case "missions":
                 missionsPage(root, person);
                 break;
             case "audit":
-                auditPage(root, view.signal);
+                monitorPage(root, view.signal);
                 break;
             case "reviews":
                 await reviewsPage(root);
@@ -119,7 +122,7 @@ async function render() {
                 await modelPage(root);
                 break;
             case "arena":
-                await arenaPage(root);
+                await comparisonPage(root, person, view.signal);
                 break;
             case "policy":
                 await policyPage(root);

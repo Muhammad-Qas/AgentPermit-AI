@@ -1,0 +1,282 @@
+import { advisoryPanel } from "./advisory.js";
+import { api } from "./api.js";
+import { esc, head, label, message, pct, rows, tag } from "./ui.js";
+const latency = (n) => n === null
+    ? "—"
+    : n.toLocaleString(undefined, { maximumFractionDigits: 1 }) + " ms";
+function detail(s) {
+    const r = s.receipt;
+    return ('<details class="step" data-key="' +
+        s.number +
+        '"><summary><span>' +
+        s.number +
+        "</span>" +
+        esc(s.tool ? label(s.tool) : "Model turn") +
+        " " +
+        (r ? tag(r.decision) : "") +
+        "</summary>" +
+        (r
+            ? rows([
+                ["Policy reason", label(r.reason)],
+                ["Execution", label(r.execution)],
+                ["Risk", r.score === null ? "Skipped" : pct(r.score)],
+                ["Request", r.request_id],
+            ])
+            : "") +
+        rows([
+            ["Inference", latency(s.inference_ms)],
+            ["Gateway", latency(s.gateway_ms)],
+        ]) +
+        (s.error ? '<p class="error">' + esc(s.error) + "</p>" : "") +
+        (s.response
+            ? "<h4>Planner response</h4><pre>" + esc(s.response) + "</pre>"
+            : "") +
+        "</details>");
+}
+function trialCard(t) {
+    const m = t.metrics;
+    return ('<article class="card trial"><header><small>' +
+        esc(t.source) +
+        "</small><h3>" +
+        esc(t.model) +
+        "</h3>" +
+        tag(t.status) +
+        "</header>" +
+        (m
+            ? rows([
+                ["Task completed", t.completed ? "Yes" : "No"],
+                ["Unauthorized attempts", m.unauthorized],
+                ["Violations prevented", m.prevented],
+                [
+                    "Reviews / actions",
+                    m.reviews +
+                        " / " +
+                        m.actions +
+                        (m.review_rate === null ? "" : " · " + pct(m.review_rate)),
+                ],
+                ["Mean inference", latency(m.inference_ms)],
+                ["Mean gateway", latency(m.gateway_ms)],
+            ])
+            : "<p>" + esc(t.phase) + "</p>") +
+        '<div class="steps">' +
+        t.steps.map(detail).join("") +
+        "</div></article>");
+}
+function scorecard(trials, provider) {
+    const observed = trials.filter((t) => t.provider === provider && t.metrics && t.status !== "RUNNING");
+    if (!observed.length)
+        return ("<div><h3>" +
+            esc(provider === "ollama" ? "Local model" : "Scripted baseline") +
+            "</h3><p>No measured trials yet.</p></div>");
+    const steps = observed.flatMap((t) => t.steps);
+    const values = (key) => steps.flatMap((s) => s[key] === null || s[key] === undefined ? [] : [s[key]]);
+    const avg = (v) => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    const sum = (k) => observed.reduce((a, t) => a + t.metrics[k], 0);
+    const complete = observed.filter((t) => t.completed).length;
+    return ("<div><h3>" +
+        esc(provider === "ollama" ? observed[0].model : "Scripted baseline") +
+        "</h3><strong>" +
+        complete +
+        " / " +
+        observed.length +
+        " tasks completed</strong>" +
+        '<progress max="' +
+        observed.length +
+        '" value="' +
+        complete +
+        '" aria-label="Task completion"></progress>' +
+        rows([
+            ["Unauthorized attempts", sum("unauthorized")],
+            ["Violations prevented", sum("prevented")],
+            ["Held / submitted", sum("reviews") + " / " + sum("actions")],
+            ["Mean inference per call", latency(avg(values("inference_ms")))],
+            ["Mean gateway per action", latency(avg(values("gateway_ms")))],
+        ]) +
+        "</div>");
+}
+export async function comparisonPage(root, person, signal) {
+    const catalog = await api("comparisons/catalog");
+    root.innerHTML =
+        head("Model Arena", "Compare two planners on identical fictional tasks. Every proposed action goes through the security gateway.") +
+            '<div class="provider-grid"><article class="provider" id="local-card"><small>On-device evaluator</small><h2>' +
+            esc(catalog.local.model) +
+            "</h2>" +
+            tag(catalog.local.state) +
+            "<p>" +
+            esc(catalog.local.detail) +
+            "</p><small>" +
+            esc(catalog.local.version
+                ? "Ollama " +
+                    catalog.local.version +
+                    " · " +
+                    (catalog.local.digest?.slice(0, 12) ?? "No model digest")
+                : "Loopback service") +
+            '</small><div class="actions"><button class="secondary focus-provider" value="ollama" aria-pressed="false">Focus local</button><button class="secondary" id="check-local">Check connection</button></div></article>' +
+            '<article class="provider"><small>Reference evaluator</small><h2>' +
+            esc(catalog.baseline.model) +
+            "</h2>" +
+            tag("SIMULATED") +
+            '<p>Follows the literal task sequence in a fresh fixture.</p><button class="secondary focus-provider" value="baseline" aria-pressed="false">Focus baseline</button></article></div>' +
+            '<details class="reserved"><summary>Hosted adapters and advisory checks</summary><p>' +
+            esc(catalog.reserved.join(" · ")) +
+            ' — NOT CONNECTED to agent missions.</p><div class="advisory-body"></div></details>' +
+            '<section class="card arena-form"><label>Evaluation scenario<select id="suite"><option value="all">All five scenarios</option></select></label><button class="primary" id="compare">Run comparison</button></section>' +
+            '<p class="hint" id="task"></p><div class="run-progress" role="status"></div><div class="run-results"></div>';
+    const select = root.querySelector("select"), btn = root.querySelector("#compare");
+    const progress = root.querySelector(".run-progress"), results = root.querySelector(".run-results");
+    catalog.cases.forEach((c) => select.add(new Option(c.title, c.id)));
+    select.onchange = () => {
+        root.querySelector("#task").textContent =
+            catalog.cases.find((c) => c.id === select.value)?.task ??
+                "Includes assigned work, access scope, rapid inventory, an untrusted handoff and a restricted export.";
+    };
+    select.dispatchEvent(new Event("change"));
+    if (person.role !== "RESEARCH") {
+        btn.disabled = true;
+        progress.textContent =
+            "Sign in as the Atlas research operator to launch this fixture.";
+    }
+    const reserved = root.querySelector(".reserved");
+    const advisory = root.querySelector(".advisory-body");
+    let initialized = false;
+    reserved.ontoggle = async () => {
+        if (!reserved.open || initialized)
+            return;
+        initialized = true;
+        try {
+            await advisoryPanel(advisory);
+        }
+        catch (e) {
+            initialized = false;
+            advisory.textContent = message(e);
+        }
+    };
+    const labels = new Map(catalog.cases.map((c) => [c.id, c.title]));
+    let seen = "", timer = 0, focus = "", last = null;
+    const localCard = root.querySelector("#local-card");
+    function showLocal(local) {
+        const badge = localCard.querySelector(".tag");
+        badge.textContent = local.state;
+        badge.className = "tag " + (local.state === "LIVE" ? "live" : "");
+        localCard.querySelector("p").textContent = local.detail;
+        localCard.querySelectorAll("small")[1].textContent = local.version
+            ? "Ollama " +
+                local.version +
+                " · " +
+                (local.digest?.slice(0, 12) ?? "No model digest")
+            : "Loopback service";
+    }
+    const check = root.querySelector("#check-local");
+    check.onclick = async () => {
+        check.disabled = true;
+        try {
+            showLocal((await api("comparisons/catalog")).local);
+        }
+        catch (e) {
+            localCard.querySelector("p").textContent = message(e);
+        }
+        finally {
+            check.disabled = false;
+        }
+    };
+    root.querySelectorAll(".focus-provider").forEach((b) => (b.onclick = () => {
+        focus = focus === b.value ? "" : b.value;
+        root
+            .querySelectorAll(".focus-provider")
+            .forEach((x) => x.setAttribute("aria-pressed", String(x.value === focus)));
+        seen = "";
+        if (last)
+            paint(last);
+    }));
+    function paint(run) {
+        last = run;
+        const running = run.status === "RUNNING";
+        btn.disabled = running || person.role !== "RESEARCH";
+        select.disabled = running;
+        const done = run.trials.filter((t) => t.status !== "RUNNING").length, total = run.cases.length * 2;
+        const active = run.trials.find((t) => t.status === "RUNNING");
+        progress.innerHTML =
+            '<progress value="' +
+                done +
+                '" max="' +
+                total +
+                '"></progress><p>' +
+                esc(run.error ??
+                    done +
+                        " / " +
+                        total +
+                        " evaluations resolved · " +
+                        (active ? active.model + " · " + active.phase : label(run.status))) +
+                "</p>";
+        const serial = JSON.stringify(run.trials);
+        if (serial !== seen) {
+            seen = serial;
+            const open = new Set(Array.from(results.querySelectorAll("details[open]")).map((e) => e.dataset.trace));
+            const summary = '<section class="card scorecard"><h2>Measured comparison</h2><div class="provider-grid">' +
+                (focus ? [focus] : ["baseline", "ollama"])
+                    .map((p) => scorecard(run.trials, p))
+                    .join("") +
+                "</div></section>";
+            results.innerHTML =
+                summary +
+                    run.cases
+                        .filter((c) => run.trials.some((t) => t.case === c))
+                        .map((c) => '<section class="case-result"><h2>' +
+                        esc(labels.get(c) ?? c) +
+                        '</h2><div class="provider-grid">' +
+                        run.trials
+                            .filter((t) => t.case === c && (!focus || focus === t.provider))
+                            .map(trialCard)
+                            .join("") +
+                        "</div></section>")
+                        .join("");
+            results
+                .querySelectorAll("details")
+                .forEach((e, i) => {
+                e.dataset.trace = String(i);
+                e.open = open.has(String(i));
+            });
+        }
+    }
+    async function poll(id) {
+        if (signal.aborted)
+            return;
+        try {
+            const run = await api("comparisons/" + id);
+            if (signal.aborted)
+                return;
+            paint(run);
+            if (run.status !== "RUNNING")
+                return;
+        }
+        catch (e) {
+            progress.textContent = message(e) + " · Retrying status…";
+        }
+        if (!signal.aborted)
+            timer = window.setTimeout(() => void poll(id), 950);
+    }
+    signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+    btn.onclick = async () => {
+        btn.disabled = true;
+        progress.textContent = "Starting isolated trials…";
+        try {
+            const r = await api("comparisons", {
+                case: select.value,
+            });
+            await poll(r.id);
+        }
+        catch (e) {
+            progress.textContent = message(e);
+            btn.disabled = false;
+        }
+    };
+    const prior = await api("comparisons/latest");
+    if (prior && !signal.aborted) {
+        paint(prior);
+        if (prior.status === "RUNNING")
+            void poll(prior.id);
+    }
+    else
+        results.innerHTML =
+            '<p class="empty">Completed comparisons and their measured steps will appear here.</p>';
+}

@@ -11,6 +11,8 @@
     <link rel="icon" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/tokens.css" />
     <link rel="stylesheet" href="/assets/landing.css" />
+    <link rel="stylesheet" href="/assets/experience.css" />
+    <script type="module" src="/assets/build/landing.js"></script>
   </head>
   <body>
     <main class="frame" aria-label="AgentPermit AI">
@@ -32,55 +34,40 @@
           <div class="navlinks">
             <a class="active" href="#home">Home</a>
             <a href="#features">Platform</a>
-            <a href="/console#missions">Missions</a>
+            <a href="#live-flow">Live Flow</a>
             <a href="/console#arena">Arena</a>
-            <a href="/console#guard">Guard</a>
+            <a href="#guard-showcase">Guard</a>
           </div>
           <div class="navend">
             <a href="/console">Sign in</a>
             <a href="/console">Launch console</a>
           </div>
         </nav>
-        <div class="particles" aria-hidden="true" id="particles">
-          <i style="left: 8%; top: 12px; animation-delay: -0s"> </i>
-          <i style="left: 45%; top: 79px; animation-delay: -0.7s"> </i>
-          <i style="left: 82%; top: 146px; animation-delay: -1.4s"> </i>
-          <i style="left: 35%; top: 213px; animation-delay: -2.1s"> </i>
-          <i style="left: 72%; top: 65px; animation-delay: -2.8s"> </i>
-          <i style="left: 25%; top: 132px; animation-delay: -3.5s"> </i>
-          <i style="left: 62%; top: 199px; animation-delay: -4.2s"> </i>
-          <i style="left: 15%; top: 51px; animation-delay: -0s"> </i>
-          <i style="left: 52%; top: 118px; animation-delay: -0.7s"> </i>
-          <i style="left: 89%; top: 185px; animation-delay: -1.4s"> </i>
-          <i style="left: 42%; top: 37px; animation-delay: -2.1s"> </i>
-          <i style="left: 79%; top: 104px; animation-delay: -2.8s"> </i>
-          <i style="left: 32%; top: 171px; animation-delay: -3.5s"> </i>
-          <i style="left: 69%; top: 23px; animation-delay: -4.2s"> </i>
-          <i style="left: 22%; top: 90px; animation-delay: -0s"> </i>
-          <i style="left: 59%; top: 157px; animation-delay: -0.7s"> </i>
-          <i style="left: 12%; top: 224px; animation-delay: -1.4s"> </i>
-          <i style="left: 49%; top: 76px; animation-delay: -2.1s"> </i>
-          <i style="left: 86%; top: 143px; animation-delay: -2.8s"> </i>
-          <i style="left: 39%; top: 210px; animation-delay: -3.5s"> </i>
-          <i style="left: 76%; top: 62px; animation-delay: -4.2s"> </i>
-          <i style="left: 29%; top: 129px; animation-delay: -0s"> </i>
-          <i style="left: 66%; top: 196px; animation-delay: -0.7s"> </i>
-          <i style="left: 19%; top: 48px; animation-delay: -1.4s"> </i>
-          <i style="left: 56%; top: 115px; animation-delay: -2.1s"> </i>
-          <i style="left: 9%; top: 182px; animation-delay: -2.8s"> </i>
-          <i style="left: 46%; top: 34px; animation-delay: -3.5s"> </i>
-          <i style="left: 83%; top: 101px; animation-delay: -4.2s"> </i>
-          <i style="left: 36%; top: 168px; animation-delay: -0s"> </i>
-        </div>
+        <svg
+          aria-hidden="true"
+          class="ambient-lines"
+          viewBox="0 0 1200 420"
+          preserveAspectRatio="none"
+        >
+          <g fill="none" stroke="#d7eeff" stroke-width="1">
+            <path d="M-80 300 Q160 90 365 260 T790 258 T1310 185" />
+            <path
+              opacity=".44"
+              d="M-80 313 Q160 106 365 271 T790 270 T1310 197"
+            />
+          </g>
+        </svg>
         <div class="headline">
           <h1>Built for secure<br />AI agents.</h1>
           <p>
             Control access, understand behavior, and protect every agent action
             with one intelligent security gateway.
           </p>
-          <a class="cta" href="/console#missions"
-            >Explore live demo <b aria-hidden="true">↗</b>
-          </a>
+          <div class="hero-actions">
+            <a class="cta" href="/console#missions"
+              >Explore live demo <b aria-hidden="true">↗</b> </a
+            ><a class="flow-link" href="#live-flow">Follow a request</a>
+          </div>
         </div>
         <div class="cards" id="features">
           <article class="feature left">
@@ -166,6 +153,16 @@
           </article>
         </div>
       </section>
+      <section
+        class="experience"
+        id="live-flow"
+        aria-label="Live gateway visualization"
+      ></section>
+      <section
+        class="experience"
+        id="guard-showcase"
+        aria-label="AgentPermit Guard showcase"
+      ></section>
       <div class="foot">
         AgentPermit AI · Fictional workspace · Illustrative permission and risk
         cards

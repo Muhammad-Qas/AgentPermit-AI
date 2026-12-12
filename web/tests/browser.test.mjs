@@ -1,3 +1,4 @@
+import { recordMotion } from "./capture-motion.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawn } from "node:child_process";
@@ -40,6 +41,7 @@ test(
     const db = path.join(folder, "test.sqlite");
     const server = spawn(python, ["-u", "-m", "web.tests.server", db], {
       cwd: root,
+      env: { ...process.env, OLLAMA_MODEL: "agentpermit-test-uninstalled" },
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -136,11 +138,65 @@ test(
     await page
       .getByRole("cell", { name: "high ml risk", exact: true })
       .waitFor();
+    const origin = await page.evaluate(() => performance.timeOrigin);
+    const observerSession = await (
+      await page.request.post(base + "/api/login", {
+        data: { username: "research", password: "DemoPermit!26" },
+      })
+    ).json();
+    const observerHeaders = {
+      Authorization: "Bearer " + observerSession.token,
+    };
+    const requestId = crypto.randomUUID();
+    const blocked = await (
+      await page.request.post(base + "/api/actions", {
+        headers: observerHeaders,
+        data: {
+          request_id: requestId,
+          tool: "export_summary",
+          resource_id: "project-01",
+          records: 1,
+          destination: "external",
+        },
+      })
+    ).json();
+    assert.equal(blocked.decision, "BLOCK");
+    const fresh = page
+      .locator(".timeline tr")
+      .filter({ has: page.locator("code").filter({ hasText: requestId }) });
+    await fresh.waitFor();
+    assert.match(await fresh.getAttribute("class"), /incoming/);
+    assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
+    await page.request.post(base + "/api/logout", { headers: observerHeaders });
     await page.getByRole("link", { name: "Model evidence" }).click();
     await page.getByText("Held-out F1", { exact: true }).waitFor();
     await page.getByRole("link", { name: "Evaluation arena" }).click();
+    await page.getByLabel("Evaluation scenario").selectOption("brief");
+    await page.getByRole("button", { name: "Run comparison" }).click();
+    await page
+      .locator(".trial")
+      .filter({ hasText: "SIMULATED" })
+      .getByText("COMPLETED", { exact: true })
+      .waitFor();
+    await page.getByRole("heading", { name: "Measured comparison" }).waitFor();
+    await page.getByRole("button", { name: "Focus baseline" }).click();
+    assert.equal(await page.locator(".trial").count(), 1);
+    await page.getByRole("button", { name: "Focus baseline" }).click();
+    await page
+      .locator(".trial")
+      .first()
+      .getByText("read document", { exact: false })
+      .first()
+      .click();
+    await capture("arena");
+    await page.getByText("Hosted adapters and advisory checks").click();
+    await page.getByLabel("Evaluator", { exact: true }).selectOption("fixture");
     await page.getByRole("button", { name: "Evaluate case" }).click();
-    await page.getByRole("cell", { name: "simulated", exact: true }).waitFor();
+    await page.getByText("Evaluation complete.", { exact: true }).waitFor();
+    assert.match(
+      await page.locator("#results tbody").innerText(),
+      /simulated/i,
+    );
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.getByLabel("Demo identity").selectOption("reviewer");
     await page.getByRole("button", { name: "Enter workspace" }).click();
@@ -155,13 +211,74 @@ test(
     await page
       .getByRole("cell", { name: "review approved", exact: true })
       .waitFor();
+    await page.getByLabel("Decision filter").selectOption("BLOCK");
+    await page
+      .getByRole("cell", { name: "destination denied", exact: true })
+      .first()
+      .waitFor();
+    await page.getByText("Inspect", { exact: true }).first().click();
+    await page.locator(".trace:visible").first().waitFor();
     await fits();
     await capture("mobile-audit");
     await page
       .getByRole("link", { name: "AgentPermit AI", exact: true })
       .click();
     await fits();
+    await page.getByRole("button", { name: "Launch request" }).waitFor();
     await capture("mobile-landing");
+    await page.getByRole("button", { name: "Scan this sample" }).click();
+    await page
+      .getByText("Preview result · External transfer language")
+      .waitFor();
+    await page.getByRole("button", { name: "Guided tour" }).click();
+    await page.getByRole("heading", { name: "Agent identity" }).waitFor();
+    await page.getByRole("button", { name: "Next step" }).click();
+    await page.getByRole("heading", { name: "Permission check" }).waitFor();
+    await page.getByRole("button", { name: "Guided tour" }).click();
+    await page.setViewportSize({ width: 1280, height: 820 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.locator("#live-flow").scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "Forbidden export" }).click();
+    const forbidden = async () => {
+      await page.getByRole("button", { name: "Launch request" }).click();
+      await page
+        .locator(".flow-status")
+        .filter({ hasText: "Audit event #" })
+        .waitFor();
+      await page.locator(".flow-verdict.block").waitFor();
+      assert.equal(
+        await page.locator('[data-route="model"].traced').count(),
+        0,
+      );
+    };
+    await forbidden();
+    if (evidence)
+      await recordMotion(
+        browser,
+        base,
+        path.join(root, "docs/evidence/live-flow.webm"),
+      );
+    await capture("live-flow");
+    await page.getByRole("button", { name: "Normal read" }).click();
+    await page.getByRole("button", { name: "Launch request" }).click();
+    await page
+      .locator(".flow-status")
+      .filter({ hasText: "Audit event #" })
+      .waitFor();
+    await page.getByRole("button", { name: "Burst of reads" }).click();
+    await page.getByRole("button", { name: "Launch request" }).click();
+    await page
+      .locator(".flow-status")
+      .filter({ hasText: "Audit event #" })
+      .waitFor();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(
+      await page
+        .locator(".feature")
+        .first()
+        .evaluate((e) => getComputedStyle(e).animationName),
+      "none",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "Chrome",

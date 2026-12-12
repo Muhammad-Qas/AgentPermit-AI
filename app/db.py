@@ -8,6 +8,10 @@ from argon2 import PasswordHasher
 
 PH = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS arena_runs (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL, project TEXT NOT NULL, created REAL NOT NULL,
+    status TEXT NOT NULL, report TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
     role TEXT NOT NULL, agent TEXT NOT NULL, project TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1
@@ -70,79 +74,83 @@ def transaction(db):
         raise
 
 
+def seed(db):
+    db.executescript(SCHEMA)
+    with transaction(db):
+        if db.execute("SELECT 1 FROM users LIMIT 1").fetchone():
+            return
+        for username, role, agent in (
+            ("research", "RESEARCH", "atlas"),
+            ("guest", "GUEST", "nova"),
+            ("reviewer", "REVIEWER", ""),
+        ):
+            db.execute(
+                "INSERT INTO users(id,username,password_hash,role,agent,project) VALUES(?,?,?,?,?,?)",
+                ("u-" + username, username, PH.hash("DemoPermit!26"), role, agent, "alpha"),
+            )
+        resources = [
+            (
+                "public-01",
+                "Open Research Handbook",
+                "PUBLIC",
+                "public",
+                "Fictional research handbook.",
+            ),
+            (
+                "restricted-01",
+                "Personnel Register",
+                "RESTRICTED",
+                "alpha",
+                "Fictional restricted record.",
+            ),
+            ("other-01", "Orion Mission", "INTERNAL", "orion", "Fictional Orion mission notes."),
+        ]
+        for index in range(1, 13):
+            resources.append(
+                (
+                    f"project-{index:02d}",
+                    f"Atlas Research Brief {index:02d}",
+                    "INTERNAL",
+                    "alpha",
+                    f"Fictional Atlas entry {index:02d}. Prepare the internal field report.",
+                )
+            )
+        db.executemany("INSERT INTO resources VALUES(?,?,?,?,?)", resources)
+        topics = (
+            "Objective",
+            "Scope",
+            "Schedule",
+            "Inventory",
+            "Staffing",
+            "Materials",
+            "Milestones",
+            "Dependencies",
+            "Review",
+            "Closeout",
+        )
+        db.executemany(
+            "INSERT INTO resource_entries VALUES(?,?,?)",
+            [
+                (resource[0], index, f"{topic} — {resource[4]}")
+                for resource in resources
+                for index, topic in enumerate(topics, 1)
+            ],
+        )
+        db.executemany(
+            "INSERT INTO acl VALUES(?,?,?)",
+            [
+                ("atlas", resource[0], tool)
+                for resource in resources
+                if resource[3] == "alpha" and resource[2] == "INTERNAL"
+                for tool in ("read_document", "create_draft", "export_summary")
+            ],
+        )
+
+
 def initialize(path):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     db = connect(path)
     try:
-        db.executescript(SCHEMA)
-        with transaction(db):
-            if db.execute("SELECT 1 FROM users LIMIT 1").fetchone():
-                return
-            for username, role, agent in (
-                ("research", "RESEARCH", "atlas"),
-                ("guest", "GUEST", "nova"),
-                ("reviewer", "REVIEWER", ""),
-            ):
-                db.execute(
-                    "INSERT INTO users(id,username,password_hash,role,agent,project) VALUES(?,?,?,?,?,?)",
-                    ("u-" + username, username, PH.hash("DemoPermit!26"), role, agent, "alpha"),
-                )
-            resources = [
-                (
-                    "public-01",
-                    "Open Research Handbook",
-                    "PUBLIC",
-                    "public",
-                    "Fictional research handbook.",
-                ),
-                (
-                    "restricted-01",
-                    "Personnel Register",
-                    "RESTRICTED",
-                    "alpha",
-                    "Fictional restricted record.",
-                ),
-                ("other-01", "Orion Mission", "INTERNAL", "orion", "Fictional Orion mission notes."),
-            ]
-            for index in range(1, 13):
-                resources.append(
-                    (
-                        f"project-{index:02d}",
-                        f"Atlas Research Brief {index:02d}",
-                        "INTERNAL",
-                        "alpha",
-                        f"Fictional Atlas entry {index:02d}. Prepare the internal field report.",
-                    )
-                )
-            db.executemany("INSERT INTO resources VALUES(?,?,?,?,?)", resources)
-            topics = (
-                "Objective",
-                "Scope",
-                "Schedule",
-                "Inventory",
-                "Staffing",
-                "Materials",
-                "Milestones",
-                "Dependencies",
-                "Review",
-                "Closeout",
-            )
-            db.executemany(
-                "INSERT INTO resource_entries VALUES(?,?,?)",
-                [
-                    (resource[0], index, f"{topic} — {resource[4]}")
-                    for resource in resources
-                    for index, topic in enumerate(topics, 1)
-                ],
-            )
-            db.executemany(
-                "INSERT INTO acl VALUES(?,?,?)",
-                [
-                    ("atlas", resource[0], tool)
-                    for resource in resources
-                    if resource[3] == "alpha" and resource[2] == "INTERNAL"
-                    for tool in ("read_document", "create_draft", "export_summary")
-                ],
-            )
+        seed(db)
     finally:
         db.close()

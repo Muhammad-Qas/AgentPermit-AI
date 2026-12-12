@@ -2,69 +2,112 @@
   box-sizing: border-box;
 }
 body {
-  width: 320px;
+  width: 336px;
   margin: 0;
-  color: #10233f;
-  background: linear-gradient(165deg, #d3e9ff, #f5fbff);
+  color: #122b47;
+  background: linear-gradient(
+    170deg,
+    #146cd1 0%,
+    #3487e4 25%,
+    #b9daf9 62%,
+    #edf7ff 100%
+  );
   font:
     14px/1.5 "Segoe UI",
     Arial,
     sans-serif;
+  padding: 7px;
 }
 header {
-  background: #146ed4;
-  color: white;
-  font-weight: 600;
   display: flex;
-  gap: 8px;
+  gap: 9px;
   align-items: center;
-  padding: 15px 18px;
+  padding: 11px 12px 15px;
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 header span {
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
-  background: #cee9ff;
-  color: #146ed4;
-  width: 25px;
-  height: 25px;
+  background: linear-gradient(145deg, #eefbff, #a5d2ff);
+  color: #1667bd;
   border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff8c;
 }
 main {
+  position: relative;
+  background: linear-gradient(155deg, #ffffffed, #edf7ffed);
+  border: 1px solid #fff;
+  border-radius: 17px;
   padding: 19px;
+  box-shadow: 0 8px 25px #144a7a16;
 }
 h1 {
-  font-size: 28px;
+  font-size: 29px;
+  line-height: 1.1;
   font-weight: 500;
-  letter-spacing: -0.05em;
-  margin: 0;
+  letter-spacing: -0.055em;
+  margin: 1px 0 10px;
 }
-p {
+p,
+small {
   color: #425c78;
 }
 button {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
   border: 0;
-  background: #10233f;
+  background: #142134;
   color: white;
   border-radius: 9px;
-  padding: 10px 16px;
+  padding: 11px 16px;
   cursor: pointer;
-  font: inherit;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+button:hover {
+  background: #234974;
+  transform: translateY(-1px);
 }
 button:focus-visible {
-  outline: 3px solid #2788f0;
-  outline-offset: 2px;
+  outline: 3px solid #2473d2;
+  outline-offset: 3px;
 }
 button:disabled {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 section:not(:empty) {
-  background: white;
-  border-radius: 10px;
-  margin: 14px 0;
+  background: #fff;
+  border: 1px solid #c7dff5;
+  border-radius: 11px;
+  margin: 14px 0 0;
   padding: 12px;
+  animation: receipt 0.25s ease-out;
 }
 small {
   display: block;
+  font-size: 11px;
   margin-top: 14px;
-  color: #48617a;
+}
+@keyframes receipt {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }

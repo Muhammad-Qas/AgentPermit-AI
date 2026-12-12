@@ -25,10 +25,18 @@ The first launch seeds `instance/atlas.sqlite`. Training generates the classifie
 2. Choose **Request an external export**. The receipt shows the destination denial and skipped inference.
 3. Run **Run a burst of reads**. Each step is a real gateway request for fictional data. Current history, quota and model output determine where the sequence stops.
 4. Sign out and enter as **reviewer**. Inspect a pending request, enter a reason, and approve or reject it. The gateway rechecks the original scope. Open **Audit stream** for the request and resolution events.
-5. **Model evidence** displays the actual training report. **Evaluation arena** compares advisory verdicts for fixed cases. Its default review-all evaluator is a deterministic simulation.
+5. **Model evidence** displays the actual training report. **Evaluation arena** compares a live local tool-calling model with a labeled scripted baseline on isolated fictional missions. Expand each turn to see its response, gateway outcome and timing. The local card shows model availability, service version and digest.
 6. For **AgentPermit Guard**, load `extensions/guard` as an unpacked Chrome extension. Select the fictional sample on the console’s Browser Guard page, open the popup and choose **Scan selection**. The scan runs locally.
 
 ![A behavioral hold captured during the browser test](docs/evidence/mission.png)
+
+## Live Flow and local inference
+
+Choose **Follow a request** on the landing page. Launch a normal read, a bounded burst or a forbidden export. The route animation replays the actual gateway receipt. The guided tour walks through identity, permissions, risk, execution and audit. Browser Guard’s landing preview operates on the displayed fictional sample.
+
+The default local model is `functiongemma:270m`. Model setup, hardware measurements, runner limits and evaluation semantics are in [the local evaluation guide](docs/local-inference.md). The web application can run the baseline while the local provider is disconnected.
+
+The [recorded suite](docs/evidence/local-comparison.json) includes both planners' responses and gateway receipts. The [Chrome comparison](docs/evidence/arena-results.png) shows the same run. Expand **Hosted adapters and advisory checks** in the arena to use the verdict-only evaluator.
 
 ## Develop and verify
 
@@ -44,7 +52,9 @@ npm.cmd --prefix web run test:browser
 node --test --test-isolation=none web/tests/guard-browser.test.mjs
 ```
 
-Set `AGENTPERMIT_CHROME` to a Chromium executable if Chrome is installed outside the default Windows paths. Set `AGENTPERMIT_PYTHON` to the interpreter for the browser fixture if needed. Set `AGENTPERMIT_CAPTURE=1` to refresh the four screenshots in `docs/evidence/`. The Guard integration test uses Chrome’s extension testing interface in a disposable profile. It was verified with Chrome 158.
+Set `AGENTPERMIT_CHROME` to a Chromium executable if Chrome is installed outside the default Windows paths. Set `AGENTPERMIT_PYTHON` to the interpreter for the browser fixture if needed. The Guard integration test uses Chrome’s extension testing interface in a disposable profile.
+
+For screenshots and the decoded WebM playback check, install Playwright’s matching recorder with `web\node_modules\.bin\playwright-core.cmd install ffmpeg`, set `AGENTPERMIT_CAPTURE=1` and run the browser test. To refresh the live comparison captures, start the app on port 8000, export its five-case run to `docs/evidence/local-comparison.json` and run `node web/tests/capture-live-arena.mjs`. The capture checks that the displayed run ID matches the export.
 
 The direct Python dependencies are in `requirements.in`. The tested Windows resolution is pinned in `requirements.txt`.
 

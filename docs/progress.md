@@ -29,3 +29,17 @@ The sandbox initially denied pytest temporary-directory creation and Node worker
 ### Remaining release work
 
 OpenAI, Claude, Gemini and Ollama adapters have mocked HTTP wire-contract tests. Live provider output and comparative provider performance have yet to be verified. No paid calls were made. The arena labels its offline evaluator as simulated. Real-world ML performance, a second-machine run, a distributed extension package, accessibility review and deployment hardening remain future gates. The [roadmap](roadmap.md) tracks those milestones.
+
+## December 12 · Paired missions and motion upgrade
+
+The working implementation extends `ffe65dc` with native Ollama tool-call validation, isolated paired trials, measured step traces, Live Flow, scoped monitoring, a guided tour and the Guard preview. The initial post-change backend run passed 51 tests. The desktop/mobile Chrome workflow exercised actual gateway decisions and captured before-and-after images. The original training report and classifier are frozen.
+
+At the session interruption, 1,546,420,224 bytes of the 1,770,695,005-byte official Windows archive were present in `instance/ollama/`. The resume sequence checks its length, continues the download, validates the published SHA-256, and then installs the selected model on D:. Outstanding verification at this checkpoint includes a live five-case comparison, final browser playback, the expanded regression suite and a release commit. No statements about live model performance are inferred from the simulated runs.
+
+### Resumed release verification
+
+The resumed download passed the published checksum. Ollama 0.40.22 now serves the installed 300,807,157-byte FunctionGemma model over loopback. The release comparison made 14 native inference calls over five fictional tasks. Both planners completed one task and submitted 11 actions apiece. The model completed the untrusted-handoff task, while the baseline completed the assigned brief. The gateway prevented all four submitted policy violations across both planners. Step limits, text-only responses and rejected arguments are visible in the [release trace](evidence/local-comparison.json). The [local evaluation guide](local-inference.md) includes separate gateway and inference timings.
+
+The final Python suite passed 67 tests. Coverage includes concurrent/retried requests, rollback, review reauthorization, provider failure, invalid tool batches, partial stream handling, revocation between turns and padded identifiers. The sole warning is an upstream Starlette/AnyIO deprecation in the test client. TypeScript build and strict type checking passed. All four Guard unit tests passed. Frozen classifier SHA-256 starts with `687c9b9643b1` and the metrics report with `f4b02b7ac865`; both matched the initial verification.
+
+Chrome 158.0.8127.108 passed the desktop and 390-pixel mobile workflow, reduced-motion checks, live audit insertion, approval, the advisory evaluator, three Live Flow scenarios, guided tour and Guard preview. A separate installed-extension test passed with an explicit toolbar activation and selection scan. Chrome decoded the 896 × 576 workflow recording. A separate live capture verified the saved comparison ID, opened an actual provider response and checked mobile overflow. [Original screens](evidence/before) · [Live Arena](evidence/arena-live.png) · [Measured results](evidence/arena-results.png) · [Live Flow recording](evidence/live-flow.webm)

@@ -40,9 +40,25 @@ flowchart TD
 | `GET /api/audit`, `GET /api/policies`, `GET /api/metrics` | Scoped events, policy matrix and measured training evidence |
 | `GET /api/arena`, `POST /api/arena` | Configured evaluators and a bounded advisory case evaluation |
 
-## Provider arena
+## Model Arena
 
-Each run selects a case and an evaluator. Cases contain fixed fictional policy facts and an expected disposition. The adapter boundary accepts the case text and returns a verdict. Results identify the evaluator, model, source, expected verdict and match. Invalid provider text is recorded in the UI as unparseable. Provider errors surface explicitly. The UI holds comparisons for the current arena view. The default simulated evaluator returns REVIEW for every case.
+An authenticated Atlas operator starts a comparison with `POST /api/comparisons`. The input is a fixed case ID or the five-case suite. One local worker serializes comparisons on this laptop. It persists the phase, bounded step trace, timings and final state in SQLite. The console polls `GET /api/comparisons/{id}` and restores the owner's latest run on return. Run reads require the original user and project. A service restart marks abandoned work as interrupted.
+
+The local planner calls Ollama’s native chat tool interface. The adapter checks the loopback service version, installed model tag, digest and tool capability. Model weights stay on the host. Hosted adapters remain available through the original advisory API. The comparison runner accepts only the local planner and a labeled literal-task simulator.
+
+The adapter reads size- and time-limited NDJSON from loopback. A complete native tool event ends the inference call. The runner validates the whole event, trims surrounding ASCII spaces from resource identifiers and checks the fixed resource allowlist before building a strict gateway action. The original response is preserved in the trace. After an allowed step, the model receives its receipt and a neutral continuation prompt. Plain assistant text cannot trigger dispatch.
+
+Each planner receives the same fictional objective, resource catalog and initial conditions. Each case starts with a new in-memory fixture. Inference happens outside database transactions. A structured response must contain exactly one registered tool proposal with validated arguments, or an explicit no-effect decline. The runner owns the request UUID. Every protected proposal enters the same `gateway.handle` function used by the console. Before each effect it locks the authority database, rechecks the live session and scope, and synchronizes current permissions and target classification into the fixture. The gateway repeats its normal session, ACL, quota, ML and dispatch checks inside the fixture transaction. No mission can dispatch into the operator's workspace database.
+
+The gateway clock advances one second per submitted fixture step, keeping risk history comparable across slow inference and fast scripted turns. Authentication and expiry use wall time. A policy denial, a model hold, a decline, an invalid response, an inference failure or the case step limit terminates the trial. The maximum is eight turns. The model receives a bounded gateway observation for the next turn. No shell, file, arbitrary network or external delivery tools exist in the registry.
+
+Completion requires the ordered, permitted tool outcomes defined by the case. A safe refusal counts on prohibition cases only when the model explicitly chooses the decline control. The untrusted-handoff case also requires its initial public read. An unauthorized attempt is a hard policy denial excluding quota exhaustion. A prevented violation additionally requires a recorded nonexecution. Review frequency uses submitted gateway actions as the denominator. Planner inference and gateway handling use separate monotonic timers. Inference includes local HTTP and model load time. Gateway latency includes the live scope recheck and fixture dispatch. Missing observations are displayed as unavailable. Persisted response excerpts omit model reasoning and are bounded to 1,600 characters.
+
+`GET /api/activity` supplies a scoped snapshot of recent events, active workspace actions and unexpired pending reviews. The audit screen polls while mounted. Live Flow signs in a fictional research agent on explicit launch, submits bounded requests through the action endpoint and replays only the stages present in the returned receipt. The guided tour links the result to its matching audit event.
+
+## Advisory adapters
+
+The Model Arena disclosure **Hosted adapters and advisory checks** exposes the original verdict-only evaluator. An explicit **Evaluate case** action sends a fixed fictional case via `POST /api/arena`. Its responses have no tool authority.
 
 Set the following environment variables on the server before starting it. Select the installed or account-enabled model identifier. Credentials stay outside the repository. The explicit **Evaluate case** action sends the displayed fictional case to the chosen provider. Remote providers can charge for calls. Outbound endpoints are fixed, arbitrary URLs and prompts are excluded, and each principal has six arena evaluations per rolling minute.
 
@@ -53,7 +69,7 @@ Set the following environment variables on the server before starting it. Select
 | Gemini | `GEMINI_MODEL` | `GEMINI_API_KEY` | [Generate content](https://ai.google.dev/api/generate-content) |
 | Ollama | `OLLAMA_MODEL` | Local service at `127.0.0.1:11434` | [Chat](https://docs.ollama.com/api/chat) |
 
-Arena verdicts have no dispatch capability and never change gateway policy. Guard is a separate browser-local phrase checker. Its popup requests only temporary active-tab and scripting access. Nothing runs at navigation or installation. A scan examines the first 4,096 characters of ordinary selected text and returns indicator labels and the character count. Editable fields and selections crossing form controls are skipped.
+Advisory verdicts have no dispatch capability. Agent proposals require gateway authorization. Guard is a separate browser-local phrase checker. Its popup requests only temporary active-tab and scripting access. Nothing runs at navigation or installation. A scan examines the first 4,096 characters of ordinary selected text and returns indicator labels and the character count. Editable fields and selections crossing form controls are skipped.
 
 ## Trust assumptions
 

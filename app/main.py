@@ -2,7 +2,9 @@ import json
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from threading import Lock
 from typing import Annotated
+from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -10,8 +12,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import arena, auth
-from app.contracts import Action, ArenaRun, Login, Review
+from app import arena, auth, trials
+from app.contracts import Action, ArenaRun, Comparison, Login, Review
 from app.db import connect, initialize
 from app.gateway import handle, review
 from app.policy import POLICY_VERSION, REQUEST_LIMIT, ROLE_TOOLS
@@ -29,12 +31,18 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     async def lifespan(app):
         initialize(db_path)
         app.state.risk = risk_model if risk_model is not None else RiskModel(artifact_path)
-        yield
+        app.state.runner = trials.Runner(db_path, app.state.risk)
+        try:
+            yield
+        finally:
+            app.state.runner.pool.shutdown(wait=True, cancel_futures=True)
 
     app = FastAPI(
         title="AgentPermit AI", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    inflight = {}
+    activity_lock = Lock()
     login_limit = auth.RateWindow(12)
     arena_limit = auth.RateWindow(6)
 
@@ -95,7 +103,16 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
 
     @app.post("/api/actions")
     def action(body: Action, token=Depends(session), connection=Depends(db)):
-        return handle(connection, token, body.model_dump(), app.state.risk)
+        actor = auth.identity(connection, token)
+        entry = (actor["id"], actor["agent"], actor["project"])
+        observation = uuid4().hex
+        with activity_lock:
+            inflight[observation] = (entry, body.tool)
+        try:
+            return handle(connection, token, body.model_dump(), app.state.risk)
+        finally:
+            with activity_lock:
+                inflight.pop(observation, None)
 
     @app.get("/api/audit")
     def audit(user=Depends(current), connection=Depends(db)):
@@ -164,6 +181,69 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     def evaluate(body: ArenaRun, user=Depends(current)):
         arena_limit.consume(user["id"])
         return arena.run(body.case, body.provider)
+
+    @app.get("/api/comparisons/catalog")
+    def comparison_catalog(user=Depends(current)):
+        return trials.catalog()
+
+    @app.post("/api/comparisons", status_code=202)
+    def start_comparison(body: Comparison, token=Depends(session), connection=Depends(db)):
+        actor = trials.actor_for(connection, token)
+        arena_limit.consume(actor["id"])
+        return app.state.runner.start(connection, token, body.case)
+
+    @app.get("/api/comparisons/latest")
+    def latest_comparison(user=Depends(current), connection=Depends(db)):
+        row = connection.execute(
+            "SELECT status,report FROM arena_runs WHERE owner=? AND project=? ORDER BY created DESC LIMIT 1",
+            (user["id"], user["project"]),
+        ).fetchone()
+        return {**json.loads(row["report"]), "status": row["status"]} if row else None
+
+    @app.get("/api/comparisons/{run_id}")
+    def comparison(run_id: str, user=Depends(current), connection=Depends(db)):
+        row = connection.execute(
+            "SELECT status,report FROM arena_runs WHERE id=? AND owner=? AND project=?",
+            (run_id, user["id"], user["project"]),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "Comparison unavailable.")
+        return {**json.loads(row["report"]), "status": row["status"]}
+
+    @app.get("/api/activity")
+    def activity(user=Depends(current), connection=Depends(db)):
+        connection.execute("BEGIN")
+        with connection:
+            events = audit(user, connection)
+            where = "project=?" if user["role"] == "REVIEWER" else "project=? AND user_id=? AND agent=?"
+            args = (
+                (user["project"],)
+                if user["role"] == "REVIEWER"
+                else (user["project"], user["id"], user["agent"])
+            )
+            pending_by_agent = dict(
+                connection.execute(
+                    "SELECT agent,count(*) FROM reviews WHERE status='PENDING' AND expires>? AND "
+                    + where
+                    + " GROUP BY agent",
+                    (time.time(), *args),
+                ).fetchall()
+            )
+            pending = sum(pending_by_agent.values())
+        with activity_lock:
+            active = [
+                {"agent": scope[1], "tool": tool}
+                for scope, tool in inflight.values()
+                if scope[2] == user["project"]
+                and (user["role"] == "REVIEWER" or scope[:2] == (user["id"], user["agent"]))
+            ]
+        return {
+            "events": events,
+            "pending": pending,
+            "observed": time.time(),
+            "active": active,
+            "pending_by_agent": pending_by_agent,
+        }
 
     app.mount("/assets", StaticFiles(directory=PUBLIC), name="assets")
 

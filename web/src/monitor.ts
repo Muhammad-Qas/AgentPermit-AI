@@ -1,0 +1,233 @@
+import { api, type Audit } from "./api.js";
+import { esc, head, label, message, pct, tag, time } from "./ui.js";
+type Event = Audit & {
+  phase: string;
+  resource_id: string;
+  threshold: number | null;
+  model_version: string | null;
+  reviewer: string | null;
+};
+type Snapshot = {
+  events: Event[];
+  pending: number;
+  pending_by_agent: Record<string, number>;
+  observed: number;
+  active: { agent: string; tool: string }[];
+};
+export function monitorPage(root: HTMLElement, signal: AbortSignal) {
+  root.innerHTML =
+    head(
+      "Audit stream",
+      "Follow your scoped gateway activity and inspect the history of a request.",
+    ) +
+    '<section class="card"><div class="monitor-top"><h2>Agent activity map</h2><span class="connection" role="status">Connecting…</span></div><div class="map"></div><div class="bars" aria-label="Decision distribution"></div><p class="hint" id="stamp"></p></section>' +
+    '<section class="card ledger"><div class="monitor-top"><h2>Incident timeline</h2><label>Decision filter<select><option>All decisions</option><option>ALLOW</option><option>BLOCK</option><option>REVIEW</option></select></label></div><div class="timeline"></div></section>';
+  const badge = root.querySelector<HTMLElement>(".connection")!,
+    map = root.querySelector<HTMLElement>(".map")!,
+    timeline = root.querySelector<HTMLElement>(".timeline")!;
+  const bars = root.querySelector<HTMLElement>(".bars")!,
+    select = root.querySelector<HTMLSelectElement>("select")!;
+  const keys = ["ALLOW", "REVIEW", "BLOCK"];
+  let snapshot: Snapshot | null = null,
+    agent = "",
+    maxId: number | null = null,
+    timer = 0,
+    signature = "",
+    mapSignature = "";
+  bars.innerHTML = keys
+    .map(
+      (k) =>
+        '<div class="bar-row"><span>' +
+        k +
+        "</span><div><i></i></div><b>0</b></div>",
+    )
+    .join("");
+  function render() {
+    if (!snapshot) return;
+    const { events, pending, active } = snapshot;
+    const agents = [
+      ...new Set([
+        ...events.map((e) => e.agent),
+        ...active.map((a) => a.agent),
+        ...Object.keys(snapshot.pending_by_agent),
+      ]),
+    ];
+    if (agent && !agents.includes(agent)) agent = "";
+    const filtered = events.filter(
+      (e) =>
+        (!agent || agent === e.agent) &&
+        (select.selectedIndex === 0 || e.decision === select.value),
+    );
+    const scoped = events.filter((e) => !agent || agent === e.agent);
+    const inGateway = active.filter((x) => !agent || agent === x.agent);
+    const blocked = scoped.filter(
+      (e) => e.decision === "BLOCK" && e.phase === "REQUEST",
+    ).length;
+    const held = agent ? (snapshot.pending_by_agent[agent] ?? 0) : pending;
+    const mapKey = JSON.stringify([agents, inGateway, agent, blocked, held]);
+    if (mapKey !== mapSignature) {
+      mapSignature = mapKey;
+      const focused = map.contains(document.activeElement)
+        ? (document.activeElement as HTMLButtonElement)?.value
+        : null;
+      map.innerHTML =
+        '<div class="agent-node"><small>Agent scope</small><div class="agent-list">' +
+        (agents.length
+          ? agents
+              .map(
+                (a) =>
+                  '<button aria-pressed="' +
+                  (agent === a) +
+                  '" value="' +
+                  esc(a) +
+                  '">' +
+                  esc(a) +
+                  "</button>",
+              )
+              .join("")
+          : "<strong>None observed</strong>") +
+        "</div></div>" +
+        '<div class="gate-node"><small>In gateway now</small><strong>' +
+        inGateway.length +
+        "</strong>" +
+        inGateway
+          .map((x) => "<small>" + esc(label(x.tool)) + "</small>")
+          .join("") +
+        "</div>" +
+        '<div class="outcome-nodes"><button value="BLOCK"><span>Blocked in window</span><b>' +
+        blocked +
+        '</b></button><button value="REVIEW"><span>Pending review</span><b>' +
+        held +
+        "</b></button></div>";
+      map.querySelectorAll<HTMLButtonElement>(".agent-list button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            agent = agent === b.value ? "" : b.value;
+            render();
+          }),
+      );
+      map.querySelectorAll<HTMLButtonElement>(".outcome-nodes button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            select.value = b.value;
+            render();
+            select.focus({ preventScroll: true });
+          }),
+      );
+      if (focused)
+        Array.from(map.querySelectorAll("button"))
+          .find((b) => b.value === focused)
+          ?.focus({ preventScroll: true });
+    }
+    const original = filtered.filter((e) => e.phase === "REQUEST");
+    keys.forEach((k, i) => {
+      const n = original.filter((e) => e.decision === k).length;
+      const row = bars.children[i];
+      row.querySelector("i")!.style.transform =
+        "scaleX(" + n / Math.max(original.length, 1) + ")";
+      row.querySelector("b")!.textContent = String(n);
+    });
+    const next = JSON.stringify([filtered.map((e) => e.id), events[0]?.id]);
+    if (signature === next) return;
+    signature = next;
+    const focusedTrace = timeline.contains(document.activeElement)
+      ? document.activeElement?.closest("details")?.dataset.id
+      : null;
+    const opened = new Set(
+      Array.from(
+        timeline.querySelectorAll<HTMLDetailsElement>("details[open]"),
+      ).map((e) => e.dataset.id),
+    );
+    timeline.innerHTML = filtered.length
+      ? '<div class="scroll" tabindex="0"><table><thead><tr><th>Time</th><th>Agent / tool</th><th>Decision</th><th>Reason</th><th>Trace</th></tr></thead><tbody>' +
+        filtered
+          .map((e) => {
+            const related = events
+              .filter(
+                (a) => a.request_id === e.request_id && a.agent === e.agent,
+              )
+              .reverse();
+            return (
+              '<tr class="' +
+              (maxId !== null && e.id > maxId ? "incoming" : "") +
+              '"><td>' +
+              esc(time(e.ts)) +
+              "</td><td>" +
+              esc(e.agent) +
+              "<small>" +
+              esc(label(e.tool)) +
+              "</small></td><td>" +
+              tag(e.decision) +
+              "</td><td>" +
+              esc(label(e.reason)) +
+              '</td><td><details data-id="' +
+              e.id +
+              '" ' +
+              (opened.has(String(e.id)) ? "open" : "") +
+              '><summary>Inspect</summary><div class="trace"><code>' +
+              esc(e.request_id) +
+              "</code><p>" +
+              esc(e.resource_id) +
+              " · " +
+              esc(label(e.execution)) +
+              "</p><p>" +
+              esc(
+                e.score === null
+                  ? "No model score"
+                  : pct(e.score) +
+                      " score · " +
+                      pct(e.threshold ?? 0) +
+                      " threshold",
+              ) +
+              "</p>" +
+              related
+                .map(
+                  (r) =>
+                    "<p>" +
+                    esc(time(r.ts)) +
+                    " · " +
+                    esc(label(r.phase)) +
+                    " · " +
+                    esc(r.decision) +
+                    "</p>",
+                )
+                .join("") +
+              "</div></details></td></tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table></div>"
+      : '<p class="empty">No matching events. Launch a mission or change the filter.</p>';
+    if (focusedTrace)
+      timeline
+        .querySelector<HTMLElement>(
+          'details[data-id="' + focusedTrace + '"] summary',
+        )
+        ?.focus({ preventScroll: true });
+  }
+  select.onchange = render;
+  async function refresh() {
+    try {
+      const data = await api<Snapshot>("activity");
+      if (signal.aborted) return;
+      snapshot = data;
+      render();
+      maxId = data.events[0]?.id ?? 0;
+      badge.textContent = "Connected";
+      badge.dataset.online = "true";
+      root.querySelector("#stamp")!.textContent =
+        "Updated " +
+        time(data.observed) +
+        " · latest " +
+        data.events.length +
+        " scoped events";
+    } catch (e) {
+      badge.textContent = "Reconnecting";
+      badge.dataset.online = "false";
+      root.querySelector("#stamp")!.textContent = message(e);
+    }
+    if (!signal.aborted) timer = window.setTimeout(refresh, 2200);
+  }
+  signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+  void refresh();
+}

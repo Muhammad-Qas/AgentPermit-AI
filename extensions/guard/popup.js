@@ -7,6 +7,7 @@ const messages = {
 };
 scan.addEventListener("click", async () => {
   scan.disabled = true;
+  result.textContent = "Checking the selected passage…";
   try {
     const [tab] = await chrome.tabs.query({
       active: true,
