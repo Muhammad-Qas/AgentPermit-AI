@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/assets/tokens.css" />
     <link rel="stylesheet" href="/assets/landing.css" />
     <link rel="stylesheet" href="/assets/experience.css" />
+    <link rel="stylesheet" href="/assets/explore.css" />
     <script type="module" src="/assets/build/landing.js"></script>
   </head>
   <body>
@@ -70,108 +71,42 @@
           </div>
         </div>
         <div class="cards" id="features">
-          <article class="feature left">
-            <h2>Intelligent access control</h2>
-            <div class="white id">
-              <span class="icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
-                  <rect x="4" y="8" width="16" height="12" rx="4" />
-                  <path d="M12 4v4M8 13v2m8-2v2M2 13h2m16 0h2" />
-                </svg> </span
-              >Research agent
-            </div>
-            <div class="white">
-              <div class="label">Tool permissions</div>
-              <div class="line">
-                <span>Read documents</span>
-                <b class="ok">Allowed</b>
-              </div>
-              <div class="line">
-                <span>External export</span>
-                <b style="color: #b54949">Blocked</b>
-              </div>
-              <div class="actions">
-                <a href="/console#policy">View policy</a>
-                <a href="/console#missions">Open lab</a>
-              </div>
-            </div>
-          </article>
-          <article class="feature second">
-            <div class="white">
-              <div class="minirow">
-                <span class="icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
-                    <path d="M3 17 8 12l4 3 7-8m-5 0h5v5" />
-                  </svg>
-                </span>
-                <b>AI risk analysis</b>
-              </div>
-              <div class="risk">
-                <span>Behavior</span>
-                <b class="ok">Low risk</b>
-              </div>
-              <div class="riskbar">
-                <i> </i>
-              </div>
-              <div class="note">Illustrative assessment</div>
-            </div>
-          </article>
-          <article class="feature third">
-            <h2>Secure every action</h2>
-            <div class="discs" aria-hidden="true">
-              <i class="disc"> </i>
-              <i class="disc"> </i>
-              <i class="disc"> </i>
-              <i class="disc"> </i>
-              <i class="disc"> </i>
-            </div>
-          </article>
-          <article class="feature right">
-            <div class="white">
-              <span class="icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
-                  <path
-                    d="M12 3 20 6v6c0 4-3.6 7.3-8 9-4.4-1.7-8-5-8-9V6l8-3Z"
-                  />
-                  <path d="m8 12 3 3 5-5" />
-                </svg>
-              </span>
-              <strong>Agent → Gateway</strong>
-              <p>Request checked against policy</p>
-              <div class="approval">
-                <span class="pill">✓ Authorized</span>
-                <span style="color: #2383e4">→</span>
-                <span class="icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
-                    <rect x="5" y="10" width="14" height="11" rx="2" />
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                  </svg>
-                </span>
-              </div>
-              <div class="tiny">Example decision</div>
-            </div>
-          </article>
+          <article class="feature third"><h2>AgentPermit Gateway</h2><div class="discs" aria-hidden="true"><i class="disc"></i><i class="disc"></i><i class="disc"></i><i class="disc"></i><i class="disc"></i></div></article>
+          <div class="agent-slip"><b aria-hidden="true">A</b><div><strong>Atlas research agent</strong><small>Example request · Read a project brief</small></div></div>
         </div>
       </section>
       <nav class="chapter-nav" aria-label="Product sections">
         <div class="chapter-track">
           <span class="chapter-cursor" aria-hidden="true"></span>
           <a href="#home" aria-current="location">Overview</a>
-          <a href="#live-flow">Live Flow</a>
+          <a href="#journey">Journey</a><a href="#live-flow">Live Flow</a>
           <a href="#guard-showcase">Guard</a>
         </div>
         <span class="chapter-meter" aria-hidden="true"><i></i></span>
       </nav>
+      <section class="explore-intro"><h2>A helpful agent can still cross a boundary.</h2><div><p>Atlas can read its team's research brief. What happens if it tries to send that brief outside the team?</p><details><summary>See the policy for this example</summary><p>External delivery is forbidden. The gateway checks the destination before scoring behavior or releasing data.</p><a class="try-export" href="#live-flow">Try the export at the live gateway →</a></details></div></section>
+      <section id="journey" aria-label="The Journey of an AI Action"></section>
       <section
         class="experience"
         id="live-flow"
         aria-label="Live gateway visualization"
       ></section>
+      <section class="explore-platform"><article><h2>Learn from behavior.</h2><p>An allowed tool can still be used unusually. Explore how the trained classifier weighed routine and risky sessions in its held-out evaluation.</p><a href="/console#model">Explore behavioral intelligence →</a></article><article><h2>Compare the agents.</h2><p>Give a local language model and a scripted planner the same fictional task. Inspect what each requested, what ran and how long it took.</p><a href="/console#arena">Enter the Model Arena →</a></article></section>
       <section
         class="experience"
         id="guard-showcase"
         aria-label="AgentPermit Guard showcase"
       ></section>
+      <section class="developer-entry"><div><h2>Put a gateway before the tool.</h2><p>Integrate through the authenticated action endpoint. Every submission has a request ID that connects its decision, execution and audit evidence.</p><a class="cta" href="/console">Launch workspace ↗</a></div><div><strong>Example action · signed-in Atlas agent</strong><pre><code>POST /api/actions
+Authorization: Bearer &lt;session token&gt;
+
+{
+  "request_id": "&lt;fresh UUID&gt;",
+  "tool": "read_document",
+  "resource_id": "project-01",
+  "destination": "internal",
+  "records": 1
+}</code></pre></div></section>
       <div class="foot">
         AgentPermit AI · Fictional workspace · Illustrative permission and risk
         cards

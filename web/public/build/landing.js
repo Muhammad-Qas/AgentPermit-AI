@@ -1,6 +1,9 @@
+import { journey } from "./journey.js";
 import { liveFlow, guardPreview } from "./flow.js";
 liveFlow(document.querySelector("#live-flow"));
 guardPreview(document.querySelector("#guard-showcase"));
+journey(document.getElementById("journey"));
+document.querySelector(".try-export")?.addEventListener("click", () => document.querySelector('.choice[value="forbidden"]')?.click());
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 function chapterNavigation() {
     const nav = document.querySelector(".chapter-nav");
