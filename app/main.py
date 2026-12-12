@@ -17,7 +17,7 @@ from app.contracts import Action, ArenaRun, Comparison, Login, Review
 from app.db import connect, initialize
 from app.gateway import handle, review
 from app.policy import POLICY_VERSION, REQUEST_LIMIT, ROLE_TOOLS
-from app.risk import RiskModel
+from app.risk import LABELS, RiskModel
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "web" / "public"
@@ -31,6 +31,10 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     async def lifespan(app):
         initialize(db_path)
         app.state.risk = risk_model if risk_model is not None else RiskModel(artifact_path)
+        weights = getattr(getattr(app.state.risk, "model", None), "feature_importances_", ())
+        app.state.feature_importance = (
+            dict(zip(LABELS, map(float, weights), strict=True)) if len(weights) == len(LABELS) else {}
+        )
         app.state.runner = trials.Runner(db_path, app.state.risk)
         try:
             yield
@@ -169,7 +173,9 @@ def create_app(db_path=None, artifact_path=None, risk_model=None):
     @app.get("/api/metrics")
     def metrics(user=Depends(current)):
         try:
-            return json.loads((artifact_path / "metrics.json").read_text(encoding="utf-8"))
+            report = json.loads((artifact_path / "metrics.json").read_text(encoding="utf-8"))
+            report["feature_importance"] = app.state.feature_importance
+            return report
         except (OSError, ValueError):
             raise HTTPException(503, "Training report unavailable.") from None
 

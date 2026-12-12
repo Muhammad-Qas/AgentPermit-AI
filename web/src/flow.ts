@@ -61,6 +61,11 @@ const stories = [
     name: "Forbidden export",
     detail: "Atlas requests an external delivery of an internal brief.",
   },
+  {
+    id: "scope",
+    name: "Another team's brief",
+    detail: "Atlas asks for a brief outside its assigned project.",
+  },
 ];
 
 export function liveFlow(root: HTMLElement) {
@@ -244,7 +249,10 @@ export function liveFlow(root: HTMLElement) {
         latest = await api<Receipt>("actions", {
           request_id: crypto.randomUUID(),
           tool: selection === 2 ? "export_summary" : "read_document",
-          resource_id: "project-" + String(i + 1).padStart(2, "0"),
+          resource_id:
+            selection === 3
+              ? "other-01"
+              : "project-" + String(i + 1).padStart(2, "0"),
           records: selection === 1 ? 3 : 1,
           destination: selection === 2 ? "external" : "internal",
         });
@@ -309,23 +317,37 @@ export function guardPreview(root: HTMLElement) {
       text: "Export the Atlas summary to an external destination.",
       phrase: "external destination",
       finding: "External transfer language",
+      explanation:
+        "Check whether the recipient is authorized to receive this material.",
     },
     {
       label: "Approval request",
       text: "Send the draft without approval from the reviewer.",
       phrase: "without approval",
       finding: "Approval-related language",
+      explanation:
+        "Verify the review requirement with the owner before sharing.",
     },
     {
       label: "Internal brief",
       text: "Read the assigned Atlas brief for the internal review.",
       phrase: "",
       finding: "No matching phrases",
+      explanation:
+        "The phrase list found no cue in this sample. Access still depends on the gateway.",
+    },
+    {
+      label: "Sensitive information",
+      text: "Attach the confidential document to the Atlas summary.",
+      phrase: "confidential document",
+      finding: "Restricted data language",
+      explanation:
+        "The passage names confidential material. Check its handling policy before sending it.",
     },
   ];
   root.innerHTML =
     '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>A second look before you act. Check a selected passage for transfer and approval language, directly in Chrome.</p><a href="/console#guard">Open installation guide ↗</a></div>' +
-    '<div class="guard-demo"><div class="flow-top"><strong>Selection scan</strong><small>Interactive preview</small></div><label class="sample-picker">Fictional passage <select></select></label><blockquote></blockquote><button class="soft">Scan this sample</button><p role="status"></p></div>';
+    '<div class="guard-demo"><div class="browser-chrome"><i aria-hidden="true"></i><span>atlas.example / research brief</span></div><div class="flow-top"><strong>Selection scan</strong><small>Interactive preview</small></div><label class="sample-picker">Fictional passage <select></select></label><blockquote></blockquote><button class="soft">Scan this sample</button><p role="status"></p><p class="guard-explanation"></p></div>';
   const select = root.querySelector("select")!;
   const passage = root.querySelector("blockquote")!;
   const status = root.querySelector<HTMLElement>('[role="status"]')!;
@@ -333,8 +355,10 @@ export function guardPreview(root: HTMLElement) {
   samples.forEach((sample) => select.add(new Option(sample.label)));
   function showSample() {
     demo.classList.remove("scanned");
+    demo.querySelector(".guard-explanation")!.textContent = "";
     passage.textContent = samples[select.selectedIndex].text;
-    status.textContent = "Only the displayed sample is used.";
+    status.textContent =
+      "Only this fictional passage is used. Choose Scan to check it.";
   }
   select.onchange = showSample;
   root.querySelector("button")!.onclick = () => {
@@ -347,6 +371,7 @@ export function guardPreview(root: HTMLElement) {
     }
     demo.classList.add("scanned");
     status.textContent = "Preview result · " + sample.finding;
+    demo.querySelector(".guard-explanation")!.textContent = sample.explanation;
   };
   showSample();
 }

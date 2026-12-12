@@ -111,3 +111,22 @@ small {
     transform: none !important;
   }
 }
+
+body {
+  padding: 0;
+  background: linear-gradient(150deg, #1458a8, #2b81cc 66%, #87c6ee);
+}
+header {
+  padding: 15px 18px;
+}
+main {
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  padding: 24px 20px;
+}
+#scan {
+  width: 100%;
+}
+#result:not(:empty) {
+  border-left: 3px solid #4d94cd;
+}

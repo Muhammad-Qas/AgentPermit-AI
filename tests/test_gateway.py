@@ -219,6 +219,9 @@ def test_actual_model_smoke(tmp_path):
         print("Real first action:", r["decision"], r["risk"]["score"])
         report = c.get("/api/metrics", headers=h).json()
         assert report["synthetic_only"]
+        assert len(report["feature_importance"]) == len(r["risk"]["context"])
+        assert sum(report["feature_importance"].values()) == pytest.approx(1)
+        assert all(value >= 0 for value in report["feature_importance"].values())
 
 
 def test_login_rate_limit(env):

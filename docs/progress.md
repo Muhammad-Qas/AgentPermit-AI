@@ -52,3 +52,9 @@ The production bundle is served locally and built with Motion 15.0.2. TypeScript
 ## Model Arena trace navigation
 
 Chrome 158 passed the desktop and mobile workspace regression, including keyboard expansion, bulk collapse, and preserving the open trace when switching provider focus. The TypeScript build and strict application checks passed.
+
+## Flagship workspace and evidence milestone
+
+Resumed the verified Arena implementation at `3263ffe06148` in the canonical D: checkout. Commit `ccdd951` delivered the new Explore composition and five-chapter Journey after Chrome regression. The first workspace pass added full-screen role-based sign-in, Mission Control, a cross-project scenario, policy filtering, scored activity history and interactive held-out evidence. The authenticated metrics endpoint reads global input weights from the loaded forest. Artifact contents and authorization order are unchanged.
+
+Verification on the first pass included the strict TypeScript build and check, all 67 Python tests with one upstream AnyIO deprecation warning, four Guard unit tests, the installed Guard scan and the desktop/mobile gateway workflow on Chrome 158. The browser exercised selection of a false-positive cell, the validation metric and session split, role filtering and explicit sensitive-passage scanning. The first screen review identified a three-plus-one metric layout at phone width. Final captures and release acceptance follow in the flagship audit.

@@ -1,12 +1,13 @@
+import { modelPage } from "./evidence.js";
 import { comparisonPage } from "./comparison.js";
 import { monitorPage } from "./monitor.js";
 import { api, setToken, type Person } from "./api.js";
 import { missionsPage } from "./missions.js";
-import { guardPage, modelPage, policyPage, reviewsPage } from "./pages.js";
+import { guardPage, policyPage, reviewsPage } from "./pages.js";
 import { byId, esc, message } from "./ui.js";
 
 const links = [
-  ["missions", "Mission lab", "M4 16 11 5l1 6 7 1-11 7 1-6z"],
+  ["missions", "Mission Control", "M4 16 11 5l1 6 7 1-11 7 1-6z"],
   ["reviews", "Approvals", "M3 6h14v12H3z M6 11l3 3 5-6"],
   ["audit", "Audit stream", "M2 11h4l2-6 4 12 2-7h5"],
   ["policy", "Access policy", "M10 2l7 3v5c0 4-4 7-7 9-3-2-7-5-7-9V5z"],
@@ -35,11 +36,25 @@ window.addEventListener("hashchange", () => {
 
 function login(root: HTMLElement) {
   root.innerHTML =
-    '<div class="login-wrap"><header class="head"><h1>Enter your workspace.</h1><p>Choose a local demo identity to begin.</p></header><form class="card"><h2>Workspace sign in</h2>' +
+    '<div class="login-wrap"><header class="head"><h1>Enter your workspace.</h1><p>Take the controls as an agent operator, or join as the person who reviews a held action.</p></header><form class="card"><h2>Workspace sign in</h2>' +
     '<label>Demo identity<select name="username"><option value="research">Research operator · Atlas</option><option value="guest">Guest operator · Nova</option><option value="reviewer">Security reviewer · Alpha</option></select></label>' +
-    '<label>Password<input name="password" type="password" required autocomplete="current-password" value="DemoPermit!26"></label>' +
+    '<p class="identity-note" aria-live="polite"></p><label>Password<input name="password" type="password" required autocomplete="current-password" value="DemoPermit!26"></label>' +
     '<p class="hint">The local demo password is prefilled.</p><button class="primary">Enter workspace ↗</button><p role="status" class="error"></p></form></div>';
   const form = root.querySelector("form")!;
+  const identity = form.querySelector("select")!;
+  const describe = () => {
+    root.querySelector(".identity-note")!.textContent =
+      {
+        research:
+          "Atlas can read assigned briefs and prepare internal drafts for project Alpha.",
+        guest:
+          "Nova has a narrower scope. Try the public handbook, then check a project boundary.",
+        reviewer:
+          "Inspect held requests for project Alpha and approve or reject each one with a reason.",
+      }[identity.value] ?? "";
+  };
+  identity.onchange = describe;
+  describe();
   const status = form.querySelector<HTMLElement>("[role=status]")!;
   status.textContent = notice;
   notice = "";
@@ -84,20 +99,22 @@ async function render() {
   const page =
     visible.find(([id]) => id === location.hash.slice(1)) ?? visible[0];
   document.title = page[1] + " · AgentPermit AI";
-  nav.innerHTML = visible
-    .map(
-      ([id, title, path]) =>
-        '<a href="#' +
-        id +
-        '" ' +
-        (id === page[0] ? 'aria-current="page"' : "") +
-        '><svg aria-hidden="true" viewBox="0 0 20 20"><path d="' +
-        path +
-        '"/></svg>' +
-        title +
-        "</a>",
-    )
-    .join("");
+  nav.innerHTML =
+    '<span class="nav-title">Workspace</span>' +
+    visible
+      .map(
+        ([id, title, path]) =>
+          '<a href="#' +
+          id +
+          '" ' +
+          (id === page[0] ? 'aria-current="page"' : "") +
+          '><svg aria-hidden="true" viewBox="0 0 20 20"><path d="' +
+          path +
+          '"/></svg>' +
+          title +
+          "</a>",
+      )
+      .join("");
   session.innerHTML =
     "<span>" +
     esc(person.agent || person.username) +

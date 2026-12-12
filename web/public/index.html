@@ -71,8 +71,20 @@
           </div>
         </div>
         <div class="cards" id="features">
-          <article class="feature third"><h2>AgentPermit Gateway</h2><div class="discs" aria-hidden="true"><i class="disc"></i><i class="disc"></i><i class="disc"></i><i class="disc"></i><i class="disc"></i></div></article>
-          <div class="agent-slip"><b aria-hidden="true">A</b><div><strong>Atlas research agent</strong><small>Example request · Read a project brief</small></div></div>
+          <article class="feature third">
+            <h2>AgentPermit Gateway</h2>
+            <div class="discs" aria-hidden="true">
+              <i class="disc"></i><i class="disc"></i><i class="disc"></i
+              ><i class="disc"></i><i class="disc"></i>
+            </div>
+          </article>
+          <div class="agent-slip">
+            <b aria-hidden="true">A</b>
+            <div>
+              <strong>Atlas research agent</strong
+              ><small>Example request · Read a project brief</small>
+            </div>
+          </div>
         </div>
       </section>
       <nav class="chapter-nav" aria-label="Product sections">
@@ -84,20 +96,69 @@
         </div>
         <span class="chapter-meter" aria-hidden="true"><i></i></span>
       </nav>
-      <section class="explore-intro"><h2>A helpful agent can still cross a boundary.</h2><div><p>Atlas can read its team's research brief. What happens if it tries to send that brief outside the team?</p><details><summary>See the policy for this example</summary><p>External delivery is forbidden. The gateway checks the destination before scoring behavior or releasing data.</p><a class="try-export" href="#live-flow">Try the export at the live gateway →</a></details></div></section>
+      <section class="explore-intro">
+        <h2>A helpful agent can still cross a boundary.</h2>
+        <div>
+          <p>
+            Atlas can read its team's research brief. What happens if it tries
+            to send that brief outside the team?
+          </p>
+          <details>
+            <summary>See the policy for this example</summary>
+            <p>
+              External delivery is forbidden. The gateway checks the destination
+              before scoring behavior or releasing data.
+            </p>
+            <a class="try-export" href="#live-flow"
+              >Try the export at the live gateway →</a
+            >
+          </details>
+        </div>
+      </section>
       <section id="journey" aria-label="The Journey of an AI Action"></section>
       <section
         class="experience"
         id="live-flow"
         aria-label="Live gateway visualization"
       ></section>
-      <section class="explore-platform"><article><h2>Learn from behavior.</h2><p>An allowed tool can still be used unusually. Explore how the trained classifier weighed routine and risky sessions in its held-out evaluation.</p><a href="/console#model">Explore behavioral intelligence →</a></article><article><h2>Compare the agents.</h2><p>Give a local language model and a scripted planner the same fictional task. Inspect what each requested, what ran and how long it took.</p><a href="/console#arena">Enter the Model Arena →</a></article></section>
+      <section class="explore-platform">
+        <article>
+          <h2>Learn from behavior.</h2>
+          <p>
+            An allowed tool can still be used unusually. Explore how the trained
+            classifier weighed routine and risky sessions in its held-out
+            evaluation.
+          </p>
+          <a href="/console#model">Explore behavioral intelligence →</a>
+        </article>
+        <article>
+          <h2>Compare the agents.</h2>
+          <p>
+            Give a local language model and a scripted planner the same
+            fictional task. Inspect what each requested, what ran and how long
+            it took.
+          </p>
+          <a href="/console#arena">Enter the Model Arena →</a>
+        </article>
+      </section>
       <section
         class="experience"
         id="guard-showcase"
         aria-label="AgentPermit Guard showcase"
       ></section>
-      <section class="developer-entry"><div><h2>Put a gateway before the tool.</h2><p>Integrate through the authenticated action endpoint. Every submission has a request ID that connects its decision, execution and audit evidence.</p><a class="cta" href="/console">Launch workspace ↗</a></div><div><strong>Example action · signed-in Atlas agent</strong><pre><code>POST /api/actions
+      <section class="developer-entry">
+        <div>
+          <h2>Put a gateway before the tool.</h2>
+          <p>
+            Integrate through the authenticated action endpoint. Every
+            submission has a request ID that connects its decision, execution
+            and audit evidence.
+          </p>
+          <a class="cta" href="/console">Launch workspace ↗</a>
+        </div>
+        <div>
+          <strong>Example action · signed-in Atlas agent</strong>
+          <pre><code>POST /api/actions
 Authorization: Bearer &lt;session token&gt;
 
 {
@@ -106,7 +167,9 @@ Authorization: Bearer &lt;session token&gt;
   "resource_id": "project-01",
   "destination": "internal",
   "records": 1
-}</code></pre></div></section>
+}</code></pre>
+        </div>
+      </section>
       <div class="foot">
         AgentPermit AI · Fictional workspace · Illustrative permission and risk
         cards

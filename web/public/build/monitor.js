@@ -3,7 +3,7 @@ import { esc, head, label, message, pct, tag, time } from "./ui.js";
 export function monitorPage(root, signal) {
     root.innerHTML =
         head("Audit stream", "Follow your scoped gateway activity and inspect the history of a request.") +
-            '<section class="card"><div class="monitor-top"><h2>Agent activity map</h2><span class="connection" role="status">Connecting…</span></div><div class="map"></div><div class="bars" aria-label="Decision distribution"></div><p class="hint" id="stamp"></p></section>' +
+            '<section class="card"><div class="monitor-top"><h2>Agent activity map</h2><span class="connection" role="status">Connecting…</span></div><div class="map"></div><div class="bars" aria-label="Decision distribution"></div><section class="risk-trend"><h3>Behavioral risk over time</h3><div id="risk-trend"></div></section><p class="hint" id="stamp"></p></section>' +
             '<section class="card ledger"><div class="monitor-top"><h2>Incident timeline</h2><label>Decision filter<select><option>All decisions</option><option>ALLOW</option><option>BLOCK</option><option>REVIEW</option></select></label></div><div class="timeline"></div></section>';
     const badge = root.querySelector(".connection"), map = root.querySelector(".map"), timeline = root.querySelector(".timeline");
     const bars = root.querySelector(".bars"), select = root.querySelector("select");
@@ -91,6 +91,36 @@ export function monitorPage(root, signal) {
         if (signature === next)
             return;
         signature = next;
+        const scored = original
+            .filter((e) => e.score !== null)
+            .slice(0, 16)
+            .reverse();
+        const trend = root.querySelector("#risk-trend");
+        if (scored.length) {
+            const points = scored.map((e, i) => [
+                8 + (i * 304) / Math.max(1, scored.length - 1),
+                58 - 52 * e.score,
+            ]);
+            const last = points[points.length - 1];
+            trend.innerHTML =
+                '<svg viewBox="0 0 320 64" role="img" aria-label="Scored requests ordered oldest to newest"><path d="M8 6H312 M8 58H312" stroke="#c6d9e8" fill="none"/><polyline points="' +
+                    points.map((p) => p.join(",")).join(" ") +
+                    '" stroke="#236aaf" stroke-width="2.5" fill="none"/><circle cx="' +
+                    last[0] +
+                    '" cy="' +
+                    last[1] +
+                    '" r="4" fill="#15548e"/></svg><p>' +
+                    scored.length +
+                    " scored requests · oldest " +
+                    pct(scored[0].score) +
+                    " → latest " +
+                    pct(scored[scored.length - 1].score) +
+                    "</p>";
+        }
+        else {
+            trend.textContent =
+                "No scored requests in this selection. A request blocked by policy skips the classifier.";
+        }
         const focusedTrace = timeline.contains(document.activeElement)
             ? document.activeElement?.closest("details")?.dataset.id
             : null;

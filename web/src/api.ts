@@ -48,6 +48,7 @@ export type Review = {
   risk: Risk | null;
 };
 export type Metrics = {
+  feature_importance?: Record<string, number>;
   selected_model: string;
   dataset_rows: number;
   threshold: number;

@@ -27,6 +27,11 @@ const missions = [
         detail: "Submit up to 12 assigned briefs in sequence. The mission stops at the first hold or denial.",
         steps: Array.from({ length: 12 }, (_, i) => proposal("read_document", "project-" + String(i + 1).padStart(2, "0"), 3)),
     },
+    {
+        name: "Read another team's brief",
+        detail: "Ask for a fictional document assigned to a different project. Inspect where the gateway stops the request.",
+        steps: [proposal("read_document", "other-01")],
+    },
 ];
 function explain(r) {
     const result = r.result;
@@ -40,6 +45,13 @@ function explain(r) {
             "</details>"
         : "";
     return (tag(r.decision) +
+        "<p>" +
+        (r.decision === "BLOCK"
+            ? "Permissions stopped this action before risk inference. The tool did not run."
+            : r.decision === "REVIEW"
+                ? "The tool is on hold. A project reviewer can inspect this request."
+                : "The gateway authorized the tool and recorded its result.") +
+        "</p>" +
         rows([
             ["Policy", r.policy_allowed ? "Eligible" : "Denied"],
             ["Reason", label(r.reason)],
@@ -69,21 +81,29 @@ function explain(r) {
         (r.replayed
             ? "<p>Recovered the existing receipt for this request.</p>"
             : "") +
-        "<small>Request <code>" +
+        "<details><summary>Technical receipt</summary><small>Request <code>" +
         esc(r.request_id) +
-        "</code></small>" +
+        "</code></small></details>" +
         evidence);
 }
 export function missionsPage(root, person) {
     root.innerHTML =
-        head("Mission lab", "Run a bounded mission and inspect each decision from the trusted gateway.") +
-            '<div class="grid"><section class="card"><h2>Launch a mission</h2><label>Scenario<select id="mission"></select></label><p class="muted" id="description"></p><div id="preview"></div><button class="primary" id="run"></button><p role="status" class="hint" id="progress"></p></section>' +
-            '<section class="card"><h2>Decision receipt</h2><div id="receipt" aria-live="polite"><p class="empty">Run a mission to see its policy check, risk assessment and execution record.</p></div></section></div>';
+        head("Mission Control", "Give your agent a task. Follow the permission check, behavioral assessment and recorded outcome.") +
+            '<div class="mission-layout"><section class="mission-brief"><div class="agent-lockup"><b aria-hidden="true">' +
+            esc(person.agent.slice(0, 1).toUpperCase()) +
+            "</b><div><small>Active agent</small><strong>" +
+            esc(person.agent) +
+            " · " +
+            esc(person.project) +
+            '</strong></div></div><label>Scenario<select id="mission"></select></label><p id="description"></p><div id="preview"></div><button class="primary" id="run"></button><p role="status" id="progress"></p></section>' +
+            '<section class="card"><h2>Decision receipt</h2><div id="receipt" aria-live="polite"></div><div class="check-path"><details><summary>What does the permission check do?</summary><p>The server checks this identity, resource and destination before it considers risk.</p></details><details><summary>When does behavior matter?</summary><p>For permitted actions, recent activity helps determine whether a human needs to review the request.</p></details></div></section></div>';
     const select = root.querySelector("#mission");
     const button = root.querySelector("#run");
     const progress = root.querySelector("#progress");
     const display = root.querySelector("#receipt");
     const preview = root.querySelector("#preview");
+    display.textContent =
+        "Ready for a mission. Choose a task to preview the protected resource, then run it to obtain a receipt.";
     for (const [index, mission] of missions.entries())
         select.add(new Option(mission.name, String(index)));
     select.selectedIndex = person.role === "GUEST" ? 3 : 0;
@@ -92,18 +112,25 @@ export function missionsPage(root, person) {
     const render = () => {
         const mission = missions[select.selectedIndex];
         root.querySelector("#description").textContent = mission.detail;
-        preview.innerHTML = rows([
-            ["Agent", person.agent],
-            ["Tool", label(mission.steps[0].tool)],
-            [
-                "Resource",
-                mission.steps.length === 1
-                    ? mission.steps[0].resource_id
-                    : "project-01 … project-12",
-            ],
-            ["Destination", mission.steps[0].destination],
-            ["Records per request", mission.steps[0].records],
-        ]);
+        preview.innerHTML =
+            '<div class="mission-resource"><strong>' +
+                esc(label(mission.steps[0].tool)) +
+                '</strong><span aria-hidden="true">→</span><code>' +
+                esc(mission.steps[0].resource_id) +
+                "</code></div><details><summary>Request parameters</summary>" +
+                rows([
+                    ["Agent", person.agent],
+                    ["Tool", label(mission.steps[0].tool)],
+                    [
+                        "Resource",
+                        mission.steps.length === 1
+                            ? mission.steps[0].resource_id
+                            : "project-01 … project-12",
+                    ],
+                    ["Destination", mission.steps[0].destination],
+                    ["Records per request", mission.steps[0].records],
+                ]) +
+                "</details>";
         button.textContent = pending.length
             ? "Retry pending request"
             : "Run mission";

@@ -148,7 +148,7 @@ test(
     );
     await page.getByRole("link", { name: "Explore live demo" }).click();
     await page.getByRole("button", { name: "Enter workspace" }).click();
-    await page.getByRole("heading", { name: "Mission lab" }).waitFor();
+    await page.getByRole("heading", { name: "Mission Control" }).waitFor();
     const receipt = page.locator("#receipt");
     async function mission(name, decision) {
       await page.getByLabel("Scenario").selectOption({ label: name });
@@ -204,6 +204,19 @@ test(
     await page.request.post(base + "/api/logout", { headers: observerHeaders });
     await page.getByRole("link", { name: "Model evidence" }).click();
     await page.getByText("Held-out F1", { exact: true }).waitFor();
+    await page.getByRole("button", { name: /Routine, flagged/ }).click();
+    assert.match(
+      await page.locator(".analytic-note").innerText(),
+      /False positives/,
+    );
+    await page.getByLabel("Validation metric").selectOption("f1");
+    await page.getByLabel("Session split").selectOption("test");
+    await page.getByText("Which inputs influenced the forest?").click();
+    assert.ok((await page.locator(".data-lower details meter").count()) > 0);
+    await page.getByRole("link", { name: "Access policy" }).click();
+    const roles = page.getByLabel("Show role");
+    await roles.selectOption({ index: 1 });
+    assert.equal(await page.locator("tbody tr:visible").count(), 1);
     await page.getByRole("link", { name: "Evaluation arena" }).click();
     await page.getByLabel("Evaluation scenario").selectOption("brief");
     await page.getByRole("button", { name: "Run comparison" }).click();
@@ -290,6 +303,14 @@ test(
     assert.equal(
       await page.locator(".guard-demo mark").innerText(),
       "without approval",
+    );
+    await page
+      .getByLabel("Fictional passage")
+      .selectOption({ label: "Sensitive information" });
+    await page.getByRole("button", { name: "Scan this sample" }).click();
+    assert.equal(
+      await page.locator(".guard-demo mark").innerText(),
+      "confidential document",
     );
     await page.getByRole("button", { name: "Guided tour" }).click();
     await page.getByRole("heading", { name: "Agent identity" }).waitFor();

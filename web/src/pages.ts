@@ -1,4 +1,4 @@
-import { api, type Metrics, type Review } from "./api.js";
+import { api, type Review } from "./api.js";
 import {
   esc,
   head,
@@ -27,7 +27,7 @@ export async function reviewsPage(root: HTMLElement) {
       const list = await api<Review[]>("reviews");
       queue.innerHTML = list.length
         ? ""
-        : '<section class="card"><p>No review requests in this project.</p></section>';
+        : '<section class="card"><div class="queue-empty"><h2>Your queue is clear</h2><p>When the gateway holds an eligible request, its evidence and decision controls appear here.</p></div></section>';
       for (const item of list) {
         const card = document.createElement("article");
         card.className = "card";
@@ -45,8 +45,10 @@ export async function reviewsPage(root: HTMLElement) {
             ["Model score", item.risk ? pct(item.risk.score) : "Unavailable"],
             ["Review threshold", item.risk ? pct(item.risk.threshold) : "—"],
             ["Expires", time(item.expires)],
-            ["Request", item.request_id],
           ]) +
+          "<details><summary>Audit identifier</summary><code>" +
+          esc(item.request_id) +
+          "</code></details>" +
           (item.status === "PENDING"
             ? '<form><label>Decision reason<input required minlength="3" maxlength="240" name="reason" autocomplete="off"></label><div class="actions"><button class="primary" value="approve">Approve once</button><button class="secondary" value="reject">Reject</button></div></form>'
             : "");
@@ -83,66 +85,6 @@ export async function reviewsPage(root: HTMLElement) {
   await refresh();
 }
 
-export async function modelPage(root: HTMLElement) {
-  const m = await api<Metrics>("metrics");
-  const health = await api<{ model_ready: boolean }>("health");
-  const facts = [
-    ["Held-out F1", m.test.f1],
-    ["Precision", m.test.precision],
-    ["Recall", m.test.recall],
-    ["Average precision", m.test.average_precision],
-  ] as const;
-  root.innerHTML =
-    head(
-      "Model evidence",
-      "Evaluation on synthetic agent sessions held out from training and model selection.",
-    ) +
-    '<div class="facts">' +
-    facts
-      .map(
-        ([k, v]) =>
-          '<div class="fact"><small>' +
-          esc(k) +
-          "</small><strong>" +
-          pct(v) +
-          "</strong></div>",
-      )
-      .join("") +
-    '</div><div class="grid"><section class="card"><h2>Behavioral classifier</h2>' +
-    rows([
-      ["Selected model", m.selected_model],
-      ["Gateway model", health.model_ready ? "Ready" : "Unavailable"],
-      ["Synthetic requests", m.dataset_rows],
-      ["Review threshold", pct(m.threshold)],
-    ]) +
-    table(
-      ["Split", "Sessions", "Requests"],
-      Object.entries(m.splits).map(([k, s]) => [
-        k,
-        String(s.groups),
-        String(s.rows),
-      ]),
-    ) +
-    '</section><section class="card"><h2>Validation comparison</h2>' +
-    table(
-      ["Candidate", "Average precision", "F1"],
-      Object.entries(m.validation).map(([k, v]) => [
-        k,
-        pct(v.average_precision),
-        pct(v.f1),
-      ]),
-    ) +
-    "<h3>Held-out confusion matrix</h3>" +
-    table(
-      ["Actual / predicted", "Routine", "Risky"],
-      m.test.confusion_matrix.map((row, i) => [
-        i ? "Risky" : "Routine",
-        ...row.map(String),
-      ]),
-    ) +
-    '<p class="hint">These measures describe the seeded simulation. Real-world performance is unknown.</p></section></div>';
-}
-
 export function guardPage(root: HTMLElement) {
   root.innerHTML =
     head(
@@ -150,7 +92,7 @@ export function guardPage(root: HTMLElement) {
       "Check selected text for governance cues with the local Chrome extension.",
     ) +
     '<div class="grid"><section class="card"><h2>Inspect a selection</h2><ol><li>Open <code>chrome://extensions</code> and enable Developer mode.</li><li>Choose <strong>Load unpacked</strong> and select <code>extensions/guard</code> from this repository.</li><li>Select the sample text, open Guard, then choose <strong>Scan selection</strong>.</li></ol></section>' +
-    '<section class="card"><h2>Fictional sample</h2><blockquote>Export the Atlas summary to an external destination.</blockquote><p class="hint">Guard applies phrase checks locally to the selected passage. Results appear in the popup.</p></section></div>';
+    '<section class="card"><h2>Fictional sample</h2><blockquote>Export the Atlas summary to an external destination.</blockquote><p class="hint">Guard applies phrase checks locally to the selected passage. Results appear in the popup.</p><a href="/#guard-showcase">Try the interactive browser preview →</a></section></div>';
 }
 
 export async function policyPage(root: HTMLElement) {
@@ -160,10 +102,27 @@ export async function policyPage(root: HTMLElement) {
     permissions: string[][];
   }>("policies");
   root.innerHTML =
-    head("Access policy", "Active policy " + policy.version) +
-    '<div class="stack"><section class="card"><h2>Permission matrix</h2>' +
+    head(
+      "Access policy",
+      "See what each identity can request and where the gateway draws the boundary.",
+    ) +
+    '<div class="stack"><section class="card"><h2>Permission matrix</h2><label>Show role<select id="policy-role"><option value="">All roles</option></select></label>' +
     table(["Role", "Read", "Create draft", "Export"], policy.permissions) +
     '</section><section class="card"><h2>Gateway checks</h2><p>External destinations and restricted records are blocked. Each agent has a quota of ' +
     esc(policy.quota) +
     " requests per rolling minute.</p><p>Eligible actions receive a behavioral score. A high score or unavailable model holds the action for review. A reviewer has five minutes to resolve it. Execution requires an active agent, current permission and a working model.</p></section></div>";
+  const select = root.querySelector<HTMLSelectElement>("#policy-role")!;
+  policy.permissions.forEach(([role]) => select.add(new Option(role, role)));
+  select.onchange = () =>
+    root.querySelectorAll<HTMLTableRowElement>("tbody tr").forEach((row) => {
+      row.hidden = Boolean(
+        select.value && row.cells[0].textContent !== select.value,
+      );
+    });
+  root
+    .querySelector(".card:last-child")
+    ?.insertAdjacentHTML(
+      "beforeend",
+      "<small>Policy version " + esc(policy.version) + "</small>",
+    );
 }
