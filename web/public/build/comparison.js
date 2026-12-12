@@ -4,17 +4,17 @@ import { esc, head, label, message, pct, rows, tag } from "./ui.js";
 const latency = (n) => n === null
     ? "—"
     : n.toLocaleString(undefined, { maximumFractionDigits: 1 }) + " ms";
-function detail(s) {
+function detail(s, trialKey) {
     const r = s.receipt;
-    return ('<details class="step" data-key="' +
-        s.number +
+    return ('<details class="step" data-trace="' +
+        esc(trialKey + ":" + s.number) +
         '"><summary><span>' +
         s.number +
         "</span>" +
         esc(s.tool ? label(s.tool) : "Model turn") +
         " " +
         (r ? tag(r.decision) : "") +
-        "</summary>" +
+        '</summary><div class="step-body">' +
         (r
             ? rows([
                 ["Policy reason", label(r.reason)],
@@ -31,7 +31,7 @@ function detail(s) {
         (s.response
             ? "<h4>Planner response</h4><pre>" + esc(s.response) + "</pre>"
             : "") +
-        "</details>");
+        "</div></details>");
 }
 function trialCard(t) {
     const m = t.metrics;
@@ -58,8 +58,11 @@ function trialCard(t) {
                 ["Mean gateway", latency(m.gateway_ms)],
             ])
             : "<p>" + esc(t.phase) + "</p>") +
+        (t.steps.length
+            ? '<div class="trace-controls"><span>Decision trace</span><button class="secondary" type="button" data-trace-action="expand">Expand all steps</button><button class="secondary" type="button" data-trace-action="collapse">Collapse all steps</button></div>'
+            : "") +
         '<div class="steps">' +
-        t.steps.map(detail).join("") +
+        t.steps.map((step) => detail(step, t.case + ":" + t.provider)).join("") +
         "</div></article>");
 }
 function scorecard(trials, provider) {
@@ -153,6 +156,19 @@ export async function comparisonPage(root, person, signal) {
     };
     const labels = new Map(catalog.cases.map((c) => [c.id, c.title]));
     let seen = "", timer = 0, focus = "", last = null;
+    const expanded = new Set();
+    let renderedRun = "";
+    results.onclick = (event) => {
+        const button = event.target.closest("button[data-trace-action]");
+        if (!button)
+            return;
+        button
+            .closest(".trial")
+            .querySelectorAll(".step")
+            .forEach((step) => {
+            step.open = button.dataset.traceAction === "expand";
+        });
+    };
     const localCard = root.querySelector("#local-card");
     function showLocal(local) {
         const badge = localCard.querySelector(".tag");
@@ -209,9 +225,24 @@ export async function comparisonPage(root, person, signal) {
                         (active ? active.model + " · " + active.phase : label(run.status))) +
                 "</p>";
         const serial = JSON.stringify(run.trials);
-        if (serial !== seen) {
+        if (serial !== seen || renderedRun !== run.id) {
             seen = serial;
-            const open = new Set(Array.from(results.querySelectorAll("details[open]")).map((e) => e.dataset.trace));
+            const focusedTrace = document.activeElement?.closest(".step")?.dataset.trace;
+            if (renderedRun !== run.id) {
+                expanded.clear();
+                renderedRun = run.id;
+            }
+            else {
+                results
+                    .querySelectorAll(".step")
+                    .forEach((step) => {
+                    const key = step.dataset.trace;
+                    if (step.open)
+                        expanded.add(key);
+                    else
+                        expanded.delete(key);
+                });
+            }
             const summary = '<section class="card scorecard"><h2>Measured comparison</h2><div class="provider-grid">' +
                 (focus ? [focus] : ["baseline", "ollama"])
                     .map((p) => scorecard(run.trials, p))
@@ -230,11 +261,11 @@ export async function comparisonPage(root, person, signal) {
                             .join("") +
                         "</div></section>")
                         .join("");
-            results
-                .querySelectorAll("details")
-                .forEach((e, i) => {
-                e.dataset.trace = String(i);
-                e.open = open.has(String(i));
+            results.querySelectorAll(".step").forEach((step) => {
+                step.open = expanded.has(step.dataset.trace);
+                if (focusedTrace && step.dataset.trace === focusedTrace) {
+                    step.querySelector("summary")?.focus({ preventScroll: true });
+                }
             });
         }
     }

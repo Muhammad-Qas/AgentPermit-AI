@@ -470,3 +470,33 @@ nav a {
     width: 10px;
   }
 }
+.trace-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 14px 8px;
+}
+.trace-controls span {
+  flex: 1 0 100%;
+  color: var(--muted);
+  font-weight: 600;
+}
+.trace-controls button {
+  min-height: 44px;
+}
+.step[open] {
+  border-color: #a8caea;
+  background: #f4f9ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step[open] > .step-body {
+    animation: trace-reveal 180ms ease-out;
+  }
+}
+@keyframes trace-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}

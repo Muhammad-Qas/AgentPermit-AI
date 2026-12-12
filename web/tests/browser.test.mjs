@@ -215,7 +215,16 @@ test(
     await page.getByRole("heading", { name: "Measured comparison" }).waitFor();
     await page.getByRole("button", { name: "Focus baseline" }).click();
     assert.equal(await page.locator(".trial").count(), 1);
+    await page.getByRole("button", { name: "Expand all steps" }).focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator(".trial .step[open]").count(), 2);
     await page.getByRole("button", { name: "Focus baseline" }).click();
+    assert.equal(await page.locator(".trial .step[open]").count(), 2);
+    await page
+      .getByRole("button", { name: "Collapse all steps" })
+      .first()
+      .click();
+    assert.equal(await page.locator(".trial .step[open]").count(), 0);
     await page
       .locator(".trial")
       .first()

@@ -49,3 +49,6 @@ Chrome 158.0.8127.108 passed the desktop and 390-pixel mobile workflow, reduced-
 The landing page now has scroll-linked artwork and a keyboard-accessible section navigator. Chrome observed the hero disc position change on scroll and return to its stylesheet position after enabling reduced motion. At 390 pixels, the reduced-motion page skipped the optional Motion module, showed the correct current section and kept every control within the viewport. The consent-based Guard preview supports three fictional passages and highlights the matching text only after an explicit scan.
 
 The production bundle is served locally and built with Motion 15.0.2. TypeScript build and strict application checking passed. All 67 Python tests passed with the existing Starlette/AnyIO test-client warning. The four Guard unit tests, desktop/mobile gateway workflow and installed-extension scan passed. [Desktop](evidence/scroll-navigation.png) · [Mobile](evidence/scroll-mobile.png) · [Recording](evidence/scroll-navigation.webm)
+## Model Arena trace navigation
+
+Chrome 158 passed the desktop and mobile workspace regression, including keyboard expansion, bulk collapse, and preserving the open trace when switching provider focus. The TypeScript build and strict application checks passed.

@@ -61,18 +61,18 @@ const latency = (n: number | null) =>
   n === null
     ? "—"
     : n.toLocaleString(undefined, { maximumFractionDigits: 1 }) + " ms";
-function detail(s: Step) {
+function detail(s: Step, trialKey: string) {
   const r = s.receipt;
   return (
-    '<details class="step" data-key="' +
-    s.number +
+    '<details class="step" data-trace="' +
+    esc(trialKey + ":" + s.number) +
     '"><summary><span>' +
     s.number +
     "</span>" +
     esc(s.tool ? label(s.tool) : "Model turn") +
     " " +
     (r ? tag(r.decision) : "") +
-    "</summary>" +
+    '</summary><div class="step-body">' +
     (r
       ? rows([
           ["Policy reason", label(r.reason)],
@@ -89,7 +89,7 @@ function detail(s: Step) {
     (s.response
       ? "<h4>Planner response</h4><pre>" + esc(s.response) + "</pre>"
       : "") +
-    "</details>"
+    "</div></details>"
   );
 }
 function trialCard(t: Trial) {
@@ -118,8 +118,11 @@ function trialCard(t: Trial) {
           ["Mean gateway", latency(m.gateway_ms)],
         ])
       : "<p>" + esc(t.phase) + "</p>") +
+    (t.steps.length
+      ? '<div class="trace-controls"><span>Decision trace</span><button class="secondary" type="button" data-trace-action="expand">Expand all steps</button><button class="secondary" type="button" data-trace-action="collapse">Collapse all steps</button></div>'
+      : "") +
     '<div class="steps">' +
-    t.steps.map(detail).join("") +
+    t.steps.map((step) => detail(step, t.case + ":" + t.provider)).join("") +
     "</div></article>"
   );
 }
@@ -237,6 +240,20 @@ export async function comparisonPage(
     timer = 0,
     focus = "",
     last: Run | null = null;
+  const expanded = new Set<string>();
+  let renderedRun = "";
+  results.onclick = (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      "button[data-trace-action]",
+    );
+    if (!button) return;
+    button
+      .closest(".trial")!
+      .querySelectorAll<HTMLDetailsElement>(".step")
+      .forEach((step) => {
+        step.open = button.dataset.traceAction === "expand";
+      });
+  };
   const localCard = root.querySelector<HTMLElement>("#local-card")!;
   function showLocal(local: Local) {
     const badge = localCard.querySelector<HTMLElement>(".tag")!;
@@ -298,13 +315,22 @@ export async function comparisonPage(
       ) +
       "</p>";
     const serial = JSON.stringify(run.trials);
-    if (serial !== seen) {
+    if (serial !== seen || renderedRun !== run.id) {
       seen = serial;
-      const open = new Set(
-        Array.from(
-          results.querySelectorAll<HTMLDetailsElement>("details[open]"),
-        ).map((e) => e.dataset.trace),
-      );
+      const focusedTrace =
+        document.activeElement?.closest<HTMLElement>(".step")?.dataset.trace;
+      if (renderedRun !== run.id) {
+        expanded.clear();
+        renderedRun = run.id;
+      } else {
+        results
+          .querySelectorAll<HTMLDetailsElement>(".step")
+          .forEach((step) => {
+            const key = step.dataset.trace!;
+            if (step.open) expanded.add(key);
+            else expanded.delete(key);
+          });
+      }
       const summary =
         '<section class="card scorecard"><h2>Measured comparison</h2><div class="provider-grid">' +
         (focus ? [focus] : ["baseline", "ollama"])
@@ -327,12 +353,12 @@ export async function comparisonPage(
               "</div></section>",
           )
           .join("");
-      results
-        .querySelectorAll<HTMLDetailsElement>("details")
-        .forEach((e, i) => {
-          e.dataset.trace = String(i);
-          e.open = open.has(String(i));
-        });
+      results.querySelectorAll<HTMLDetailsElement>(".step").forEach((step) => {
+        step.open = expanded.has(step.dataset.trace!);
+        if (focusedTrace && step.dataset.trace === focusedTrace) {
+          step.querySelector("summary")?.focus({ preventScroll: true });
+        }
+      });
     }
   }
   async function poll(id: string) {
