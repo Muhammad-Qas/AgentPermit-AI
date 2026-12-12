@@ -36,7 +36,7 @@ button {
 }
 .hero {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   min-height: 750px;
   border-radius: 18px;
   background: var(--hero-gradient);

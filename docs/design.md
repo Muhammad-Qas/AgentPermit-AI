@@ -20,3 +20,9 @@ The original blue-to-ice hero, framed composition and four glass cards anchor th
 The workspace retains page navigation and keyboard-accessible forms. The audit map shows actual in-flight operations, pending reviews and recent gateway outcomes. Filters apply to the event window and distribution chart. Individual incidents expose request identifiers, thresholds and resolution history. Model Arena separates measured inference from gateway time and provides expandable per-turn evidence. New connection states and outcomes include text labels in addition to color.
 
 The extension uses a blue frame, a frosted reading surface and a short result reveal after the scan button. Desktop and mobile captures from the starting release are in [before](evidence/before). The [gateway recording](evidence/live-flow.webm) shows a real forbidden request. The [live provider cards](evidence/arena-live.png) and [measured comparison](evidence/arena-results.png) were captured from the authenticated operator’s saved evaluation.
+
+## Scroll and section navigation
+
+The frosted section navigator links the overview, Live Flow and Guard. Its selected link follows the visible section; the short line beneath shows page progress. The links use ordinary URL fragments and support keyboard navigation. The hero discs spread as their card moves through the viewport. The Guard preview highlights the matched phrase in a chosen fictional passage on an explicit scan.
+
+The optional same-origin Motion bundle loads on demand when the visitor permits animation. Switching to reduced motion cancels the scroll effects and restores the stylesheet positions. A reserved scroll inset keeps anchor destinations clear of the sticky navigator. See the [Chrome capture](evidence/scroll-navigation.png) and [scroll recording](evidence/scroll-navigation.webm).

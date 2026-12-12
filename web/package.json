@@ -4,13 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --project tsconfig.json",
+    "build": "tsc --project tsconfig.json && esbuild src/scroll-story.ts --bundle --format=esm --target=es2022 --minify --outfile=public/build/scroll-story.js",
     "check": "tsc --project tsconfig.json --noEmit",
     "test:browser": "node --test --test-isolation=none tests/browser.test.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "playwright-core": "1.62.1",
     "prettier": "3.6.2",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "motion": "15.0.2"
   }
 }

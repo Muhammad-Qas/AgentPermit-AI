@@ -112,6 +112,40 @@ test(
       .waitFor();
     await fits();
     await capture("landing");
+    const chapters = page.getByRole("navigation", { name: "Product sections" });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const discTransform = () =>
+      page
+        .locator(".disc")
+        .first()
+        .evaluate((el) => getComputedStyle(el).transform);
+    await page.waitForFunction(
+      () => document.querySelector(".disc").getAnimations().length > 0,
+    );
+    const initialDisc = await discTransform();
+    await page.evaluate(() => scrollTo({ top: 420, behavior: "instant" }));
+    await page.waitForFunction(
+      (before) =>
+        getComputedStyle(document.querySelector(".disc")).transform !== before,
+      initialDisc,
+    );
+    await chapters.getByRole("link", { name: "Guard" }).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".chapter-nav [aria-current]")?.hash ===
+        "#guard-showcase",
+    );
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForFunction(
+      () => document.querySelector(".disc").getAnimations().length === 0,
+    );
+    assert.equal(await discTransform(), "none");
+    await chapters.getByRole("link", { name: "Overview" }).click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".chapter-nav [aria-current]")?.hash === "#home",
+    );
     await page.getByRole("link", { name: "Explore live demo" }).click();
     await page.getByRole("button", { name: "Enter workspace" }).click();
     await page.getByRole("heading", { name: "Mission lab" }).waitFor();
@@ -230,6 +264,24 @@ test(
     await page
       .getByText("Preview result · External transfer language")
       .waitFor();
+    assert.equal(
+      await page.locator(".guard-demo mark").innerText(),
+      "external destination",
+    );
+    await page
+      .getByLabel("Fictional passage")
+      .selectOption({ label: "Internal brief" });
+    assert.equal(await page.locator(".guard-demo mark").count(), 0);
+    await page.getByRole("button", { name: "Scan this sample" }).click();
+    await page.getByText("Preview result · No matching phrases").waitFor();
+    await page
+      .getByLabel("Fictional passage")
+      .selectOption({ label: "Approval request" });
+    await page.getByRole("button", { name: "Scan this sample" }).click();
+    assert.equal(
+      await page.locator(".guard-demo mark").innerText(),
+      "without approval",
+    );
     await page.getByRole("button", { name: "Guided tour" }).click();
     await page.getByRole("heading", { name: "Agent identity" }).waitFor();
     await page.getByRole("button", { name: "Next step" }).click();

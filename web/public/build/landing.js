@@ -2,15 +2,52 @@ import { liveFlow, guardPreview } from "./flow.js";
 liveFlow(document.querySelector("#live-flow"));
 guardPreview(document.querySelector("#guard-showcase"));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-        if (entry.isIntersecting) {
-            entry.target.classList.add("revealed");
-            observer.unobserve(entry.target);
+function chapterNavigation() {
+    const nav = document.querySelector(".chapter-nav");
+    const frame = document.querySelector(".frame");
+    const links = Array.from(nav.querySelectorAll("a"));
+    const chapters = links.map((link) => document.getElementById(link.hash.slice(1)));
+    let selected = -1;
+    function markChapter() {
+        const line = Math.min(innerHeight * 0.46, 330);
+        let index = 0;
+        for (let i = 1; i < chapters.length; i++) {
+            if (chapters[i].getBoundingClientRect().top <= line)
+                index = i;
         }
+        if (scrollY > 0 &&
+            scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+            index = chapters.length - 1;
+        }
+        if (index === selected)
+            return;
+        selected = index;
+        nav.style.setProperty("--chapter-index", String(index));
+        links.forEach((link, i) => {
+            if (i === index)
+                link.setAttribute("aria-current", "location");
+            else
+                link.removeAttribute("aria-current");
+        });
     }
-}, { threshold: 0.08 });
-document.querySelectorAll(".experience").forEach((el) => observer.observe(el));
+    markChapter();
+    window.addEventListener("scroll", markChapter, { passive: true });
+    new ResizeObserver(markChapter).observe(frame);
+    window.addEventListener("resize", markChapter, { passive: true });
+}
+chapterNavigation();
+function loadScrollEffects() {
+    if (reduce.matches)
+        return;
+    reduce.removeEventListener("change", loadScrollEffects);
+    void import("./scroll-story.js")
+        .then(({ mountStory }) => mountStory())
+        .catch(() => {
+        document.querySelector(".chapter-meter")?.setAttribute("hidden", "");
+    });
+}
+reduce.addEventListener("change", loadScrollEffects);
+loadScrollEffects();
 if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
     document.querySelectorAll(".feature,.cta").forEach((el) => {
         el.addEventListener("pointermove", (e) => {

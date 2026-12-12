@@ -303,12 +303,50 @@ export function liveFlow(root: HTMLElement) {
 }
 
 export function guardPreview(root: HTMLElement) {
+  const samples = [
+    {
+      label: "External transfer",
+      text: "Export the Atlas summary to an external destination.",
+      phrase: "external destination",
+      finding: "External transfer language",
+    },
+    {
+      label: "Approval request",
+      text: "Send the draft without approval from the reviewer.",
+      phrase: "without approval",
+      finding: "Approval-related language",
+    },
+    {
+      label: "Internal brief",
+      text: "Read the assigned Atlas brief for the internal review.",
+      phrase: "",
+      finding: "No matching phrases",
+    },
+  ];
   root.innerHTML =
     '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>A second look before you act. Check a selected passage for transfer and approval language, directly in Chrome.</p><a href="/console#guard">Open installation guide ↗</a></div>' +
-    '<div class="guard-demo"><div class="flow-top"><strong>Selection scan</strong><small>Interactive preview</small></div><blockquote>Export the Atlas summary to an external destination.</blockquote><button class="soft">Scan this sample</button><p role="status">Only the displayed sample is used.</p></div>';
+    '<div class="guard-demo"><div class="flow-top"><strong>Selection scan</strong><small>Interactive preview</small></div><label class="sample-picker">Fictional passage <select></select></label><blockquote></blockquote><button class="soft">Scan this sample</button><p role="status"></p></div>';
+  const select = root.querySelector("select")!;
+  const passage = root.querySelector("blockquote")!;
+  const status = root.querySelector<HTMLElement>('[role="status"]')!;
+  const demo = root.querySelector(".guard-demo")!;
+  samples.forEach((sample) => select.add(new Option(sample.label)));
+  function showSample() {
+    demo.classList.remove("scanned");
+    passage.textContent = samples[select.selectedIndex].text;
+    status.textContent = "Only the displayed sample is used.";
+  }
+  select.onchange = showSample;
   root.querySelector("button")!.onclick = () => {
-    root.querySelector(".guard-demo")!.classList.add("scanned");
-    root.querySelector('[role="status"]')!.textContent =
-      "Preview result · External transfer language";
+    const sample = samples[select.selectedIndex];
+    if (sample.phrase) {
+      const [before, after] = sample.text.split(sample.phrase);
+      const match = document.createElement("mark");
+      match.textContent = sample.phrase;
+      passage.replaceChildren(before, match, after);
+    }
+    demo.classList.add("scanned");
+    status.textContent = "Preview result · " + sample.finding;
   };
+  showSample();
 }
