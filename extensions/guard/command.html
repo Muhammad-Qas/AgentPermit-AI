@@ -58,6 +58,11 @@
         account. This connection can only read activity.
       </p>
       <h2>Gateway activity</h2>
+      <div
+        class="totals"
+        id="totals"
+        aria-label="Decisions in recent visible events"
+      ></div>
       <label
         >Decision
         <select id="filter">
@@ -68,6 +73,10 @@
         </select></label
       >
       <div id="events">Connect to view events.</div>
+      <details id="inventory" hidden>
+        <summary>Agents and fictional resource access</summary>
+        <div id="scope"></div>
+      </details>
       <small
         >This view shows up to 40 recent authorized audit records. It cannot see
         a chatbot’s private tools or conversations.</small

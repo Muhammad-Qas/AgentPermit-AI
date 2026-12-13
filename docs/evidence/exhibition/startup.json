@@ -1,0 +1,10 @@
+{
+  "first_launch": true,
+  "duplicate_reused": true,
+  "bound_address": "127.0.0.1",
+  "mode": "fictional localhost sandbox",
+  "model_ready": true,
+  "training_rows": 8056,
+  "guard_zip_sha256": "E77490E9782EE9A599E1F5F0BAC672E8CFB799499C7517D6E12B322E750B812E",
+  "guard_version": 2
+}

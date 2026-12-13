@@ -22,7 +22,8 @@ function show(report) {
     (report.findings.join(" · ") || "No configured indicators matched") +
     " (" +
     report.characters +
-    " characters checked). Review before copying. Matches are advisory.";
+    " characters checked). " +
+    report.advice;
   preview(report.redacted);
 }
 get("manual").onclick = () => {

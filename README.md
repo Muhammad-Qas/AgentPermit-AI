@@ -32,7 +32,7 @@ The first launch seeds `instance/atlas.sqlite`. Training generates the classifie
 3. Run **Run a burst of reads**. Each step is a real gateway request for fictional data. Current history, quota and model output determine where the sequence stops.
 4. Sign out and enter as **reviewer**. Inspect a pending request, enter a reason, and approve or reject it. The gateway rechecks the original scope. Open **Audit stream** for the request and resolution events.
 5. **Model evidence** lets you inspect classification errors, validation comparisons, session splits and the forest’s input weights. **Evaluation arena** compares a live local tool-calling model with a labeled scripted baseline on isolated fictional missions. Expand each turn to see its response, gateway outcome and timing. The local card shows model availability, service version and digest.
-6. For **AgentPermit Guard**, load `extensions/guard` as an unpacked Chrome extension. Select the fictional sample on the console’s Browser Guard page, open the popup and choose **Scan selection**. The scan runs locally.
+6. On the exhibition laptop, double-click **Start-AgentPermit.cmd**. Use **Browser Guard** in the signed-in console to download Guard 2.0, pair its read-only command center and watch real tool outcomes. For an unpacked development install, load `extensions/guard` as an unpacked Chrome extension. Select the fictional sample on the console’s Browser Guard page, open the popup and choose **Scan selection**. The scan runs locally.
 
 ![A behavioral hold captured during the browser test](docs/evidence/mission.png)
 
@@ -72,7 +72,7 @@ The direct Python dependencies are in `requirements.in`. The tested Windows reso
 | `app/` | Authentication, API contracts, policy, gateway, reviews, risk inference, audit and arena adapters |
 | `ml/` | Seeded session generation, training, validation-based selection and held-out evaluation |
 | `web/src/`, `web/public/` | Strict TypeScript console, compiled modules, Frosted Blue landing and design tokens |
-| `extensions/guard/` | Manifest V3 selection scanner |
+| `extensions/guard/` | Manifest V3 gateway activity monitor and local prompt inspector |
 | `tests/`, `web/tests/` | Backend and Guard regression suites and real-browser workflow |
 | `docs/` | Architecture, design lock, decisions, roadmap, model card, verification and screenshots |
 

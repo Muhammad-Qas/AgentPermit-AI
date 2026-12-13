@@ -6,7 +6,8 @@ const explanation = {
   ROLE_DENIED: "This agent’s role cannot use the requested tool",
   POLICY_OK: "The request passed permission and behavioral checks",
   HIGH_ML_RISK: "Recent activity reached the threshold for a human review",
-  MODEL_UNAVAILABLE: "Behavioral assessment was unavailable, so the gateway held the request",
+  MODEL_UNAVAILABLE:
+    "Behavioral assessment was unavailable, so the gateway held the request",
   QUOTA_EXCEEDED: "The agent reached its request limit",
 };
 let key = "",
@@ -54,7 +55,8 @@ function render() {
       " · " +
       event.phase +
       ". " +
-      (explanation[event.reason] ?? event.reason.replaceAll("_", " ").toLowerCase()) +
+      (explanation[event.reason] ??
+        event.reason.replaceAll("_", " ").toLowerCase()) +
       ". " +
       risk +
       " Outcome: " +
@@ -73,9 +75,66 @@ function stop(message) {
   pending?.abort();
   key = "";
   records = [];
+  el("pair").hidden = false;
+  el("totals").replaceChildren();
+  el("scope").replaceChildren();
+  el("inventory").hidden = true;
   render();
   el("disconnect").hidden = true;
   el("state").textContent = message;
+}
+function showSnapshot(data) {
+  const changed =
+    records.length !== data.events.length ||
+    records[0]?.id !== data.events[0]?.id;
+  records = data.events;
+  if (changed || !records.length) render();
+  const cards = ["ALLOW", "REVIEW", "BLOCK"].map((decision) => {
+    const card = document.createElement("div"),
+      count = document.createElement("strong");
+    count.textContent = String(
+      records.filter((event) => event.decision === decision).length,
+    );
+    card.dataset.decision = decision;
+    card.append(count, document.createTextNode(decision));
+    return card;
+  });
+  el("totals").replaceChildren(...cards);
+  el("inventory").hidden = false;
+  const lines = data.access.agents.map(
+    (a) => a.label + " · " + a.agent + " · " + a.status,
+  );
+  for (const g of data.access.grants) {
+    const state = g.revoked
+      ? "revoked"
+      : g.expires <= Date.now() / 1000
+        ? "expired"
+        : "granted";
+    lines.push(
+      g.agent +
+        " · " +
+        g.task_id +
+        " · " +
+        g.tool +
+        " · " +
+        g.resource_id +
+        " · " +
+        state +
+        " · ends " +
+        new Date(g.expires * 1000).toLocaleString(),
+    );
+  }
+  if (!data.access.grants.length)
+    lines.push(
+      "No temporary resource grants in this view. Base role and document permissions still apply.",
+    );
+  el("scope").replaceChildren(
+    ...lines.map((line) => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      return p;
+    }),
+  );
 }
 async function poll() {
   const current = generation;
@@ -97,20 +156,24 @@ async function poll() {
     if (!r.ok) throw Error();
     const data = await r.json();
     if (current !== generation) return;
-    records = data.events;
-    render();
+    el("pair").hidden = true;
+    showSnapshot(data);
     el("state").textContent =
       "Connected · " +
       data.role +
       " · project " +
       data.project +
       (data.agent ? " · agent " + data.agent : "") +
-      " · pending reviews " + data.pending_reviews +
+      " · pending reviews " +
+      data.pending_reviews +
       " · checked " +
       new Date().toLocaleTimeString();
   } catch {
     if (current !== generation) return;
     records = [];
+    el("scope").replaceChildren();
+    el("inventory").hidden = true;
+    el("totals").replaceChildren();
     render();
     el("state").textContent =
       "Gateway offline or unreachable. Retrying while this view is open.";

@@ -105,6 +105,12 @@ The final checkpoint also exercised navigation between the lab, governance and A
 
 ## Prompt E · restricted public release candidate
 
-Local exhibition development continues in [the Guard release handoff](guard-exhibition.md) on a separate branch.
-
 Verified the private GitHub destination and push permission. The backend and SDK suite passed 83 tests in a freshly installed environment. The release also verifies the compiled frontend, four Guard unit cases, browser workflows, guest isolation and fail-safe model behavior. A detached checkout started on loopback in 9.12 seconds and handled two concurrent visitors in separate fixtures. Original model, metadata and portrait checksums were preserved. External TLS, Render build verification and the print QR await an assigned, verified public URL. [Deployment guide](public-deployment.md)
+
+## F.1 local exhibition release
+
+The local branch `exhibition/guard-2` began at 12ef26e. Checkpoints 9322285, 1850140 and 4a268a6 preserve the gateway capability, Guard 2.0 and exhibition startup work. The local release tag is `exhibition-guard-2.0.0`. Resume from that tag or the current branch after checking Git status. The deployment branch was left at its prior commit.
+
+Final verification covered 87 backend and SDK cases, seven Guard unit checks and eight Chrome workflows. The Chrome checks include the ZIP-installed command center, explicit provider-shaped composer fixtures, mobile workspace navigation and the restricted public profile. TypeScript, the frontend production build and Ruff passed. The backend suite emitted one upstream Starlette TestClient deprecation warning. The four frozen research inputs and Ajwaad’s portrait matched the recorded SHA-256 digests. The one-click launcher delivered the full training report and a byte-identical ZIP and reused the first process on the second invocation.
+
+The full handoff contains the measured detector comparison, lab and Arena results, command-center screenshots, recording, local startup commands, continuation steps and remaining signed-in provider verification. [Exhibition handoff](guard-exhibition.md)

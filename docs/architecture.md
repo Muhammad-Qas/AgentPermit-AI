@@ -98,3 +98,11 @@ Workspace investigation starts with a scoped audit event ID, then resolves the o
 The paired Arena validates one native call per turn. A repeat or invalid call can consume one corrective turn. Compare the original planner reply, correction, gateway receipt, measured timings and stop status for each trial. The optional hosted transports require an explicit provider allowlist and model configuration. The effectiveness report is produced offline in individual anonymous SQLite fixtures. The policy-only reference has no HTTP dispatch route and rejects file-backed databases. The operational gateway always applies the classifier to eligible actions.
 
 Use the [authorization and API guide](governance-api.md), [release report](prompt-b.md) and [deployment boundary](deployment-readiness.md).
+
+## Local Guard security boundary
+
+A signed-in workspace calls `POST /api/guard/pair`. The gateway returns a random ten-minute read capability once, stores its digest and binds it to the issuing session. Re-pairing rotates it. Logout, expiry, explicit revocation and parent identity checks apply to subsequent reads. The Guard token cannot dispatch an action, approve a request or change an agent.
+
+After explicit pairing, the extension polls `GET /api/guard/activity` on the fixed IPv4 loopback origin. The snapshot contains the latest 40 visible audit rows, the current scoped pending count and bounded agent and grant metadata. Its scopes reuse the audit and governance ownership rules. The extension displays recorded execution status independently of the decision and preserves denied-resource redaction. The operator sees their own actor's audit history. A project reviewer can see other agents in the project. Workspace links open the existing authenticated review and governance workflows.
+
+The command center keeps its bearer in page memory. The scanner popup disables network connections. Toolbar activation grants temporary access to the current tab. Selection, composer and on-page checks each require a user gesture. Only an allowlisted provider origin and one visible recognized composer qualify for draft mode. A copied preview is an explicit local operation. See the [exhibition handoff](guard-exhibition.md).

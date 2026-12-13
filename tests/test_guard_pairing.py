@@ -2,7 +2,9 @@ import time
 from contextlib import closing
 
 from app.db import connect
-from test_gateway import act, env, login
+from test_gateway import act, login
+
+pytest_plugins = ["test_gateway"]
 
 
 def test_guard_capability_scope_and_lifetime(env):
@@ -36,3 +38,25 @@ def test_guard_capability_scope_and_lifetime(env):
     view = pair()
     client.post("/api/logout", headers=owner)
     assert client.get(feed, headers=view).status_code == 401
+
+
+def test_pairing_exposes_only_authorized_grant_metadata(env):
+    from test_governance import setup_agent
+
+    client, _, _ = env
+    creds, _, reviewer, base, grant = setup_agent(client)
+    client.post(base + "/grants", headers=reviewer, json=grant).raise_for_status()
+
+    def access(headers):
+        code = client.post("/api/guard/pair", headers=headers).json()["code"]
+        view = {"Authorization": "Bearer " + code}
+        assert client.post(base + "/status", headers=view, json={"status": "SUSPENDED"}).status_code == 401
+        return client.get("/api/guard/activity", headers=view).json()["access"]
+
+    visible = access(login(client))
+    assert any(agent["agent"] == creds["agent"] for agent in visible["agents"])
+    assert visible["grants"][0]["task_id"] == grant["task_id"]
+    assert creds["password"] not in str(visible)
+    guest = access(login(client, "guest"))
+    assert all(agent["agent"] != creds["agent"] for agent in guest["agents"])
+    assert not guest["grants"]

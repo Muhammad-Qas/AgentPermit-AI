@@ -172,3 +172,30 @@ main {
 #result:not(:empty) {
   border-left: 3px solid #4d94cd;
 }
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.totals div {
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #245a84;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.totals strong {
+  display: block;
+  color: #14385a;
+  font-size: 21px;
+}
+.totals [data-decision="REVIEW"] {
+  border-bottom: 3px solid #ae7b24;
+}
+.totals [data-decision="BLOCK"] {
+  border-bottom: 3px solid #b94b5b;
+}
+.totals [data-decision="ALLOW"] {
+  border-bottom: 3px solid #388571;
+}

@@ -55,8 +55,7 @@ def record(db, actor, agent, change, grant=None):
     )
 
 
-def inventory(db, token):
-    actor = require_operator(db, token)
+def inventory_scope(actor):
     condition = (
         "u.project=?" if actor["role"] == "REVIEWER" else "u.project=? AND (r.owner=? OR r.user_id=?)"
     )
@@ -65,6 +64,25 @@ def inventory(db, token):
         if actor["role"] == "REVIEWER"
         else (actor["project"], actor["id"], actor["id"])
     )
+    return condition, params
+
+
+def guard_inventory(db, actor):
+    condition, params = inventory_scope(actor)
+    scope = " JOIN agent_registry r ON r.user_id=u.id WHERE " + condition
+    agents = db.execute(
+        "SELECT u.agent,r.label,r.status FROM users u" + scope + " ORDER BY r.rowid LIMIT 40", params
+    )
+    grants = db.execute(
+        "SELECT g.agent,g.task_id,g.tool,g.resource_id,g.expires,g.revoked FROM grants g "
+        "JOIN users u ON u.agent=g.agent" + scope + " ORDER BY g.rowid DESC LIMIT 40", params
+    )
+    return {"agents": [dict(row) for row in agents], "grants": [dict(row) for row in grants]}
+
+
+def inventory(db, token):
+    actor = require_operator(db, token)
+    condition, params = inventory_scope(actor)
     agents = [
         dict(r)
         for r in db.execute(

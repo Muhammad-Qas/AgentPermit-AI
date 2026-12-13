@@ -4,6 +4,32 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const extension = path.join(__dirname, "../extensions/guard");
+test("Pasted text is copied only after an explicit review and copy gesture", async () => {
+  const ids = new Map(),
+    clipboard = [];
+  const get = (id) => {
+    if (!ids.has(id)) ids.set(id, {});
+    return ids.get(id);
+  };
+  const context = vm.createContext({
+    document: { getElementById: get, addEventListener() {} },
+    navigator: {
+      clipboard: { writeText: async (value) => clipboard.push(value) },
+    },
+  });
+  for (const file of ["detect.js", "protect.js"])
+    vm.runInContext(
+      fs.readFileSync(path.join(extension, file), "utf8"),
+      context,
+    );
+  get("paste").value = "Contact fictional@example.test";
+  get("manual").onclick();
+  assert.deepEqual(clipboard, []);
+  await get("copy").onclick();
+  assert.deepEqual(clipboard, ["Contact [REDACTED]"]);
+  get("paste").oninput();
+  assert.equal(get("preview").value, "");
+});
 const code = ["detect.js", "inspect.js", "selection.js"]
   .map((f) => fs.readFileSync(path.join(extension, f), "utf8"))
   .join("\n");

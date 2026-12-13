@@ -36,6 +36,18 @@ def package():
             archive.writestr(item, (ROOT / "extensions/guard" / name).read_bytes(), ZIP_DEFLATED)
 
 
+def verify_exhibition():
+    """Verify the full exhibition artifacts before loading model bytes."""
+    digests = json.loads((EVIDENCE / "integrity.json").read_text())["matching_entry_digests"]
+    for relative, expected in digests.items():
+        if hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Exhibition integrity check failed for {relative}.")
+    from app.risk import RiskModel
+
+    if RiskModel(ROOT / "artifacts").model is None:
+        raise ValueError("Exhibition classifier unavailable.")
+
+
 if __name__ == "__main__":
     verify()
     package()

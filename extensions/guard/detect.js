@@ -49,6 +49,14 @@ globalThis.guardInspect = function (text) {
   }
   return {
     status: "scanned",
+    advice:
+      findings.has("Credential assignment") || findings.has("Token-like value")
+        ? "High advisory priority. A field or token resembles a secret. Remove it before sharing and check the masked preview."
+        : ranges.length
+          ? "Personal information may identify someone. Check the recipient and review the masked copy."
+          : findings.size
+            ? "Check the source of these instructions and whether the recipient is authorized. Wording alone cannot establish intent."
+            : "Only supported patterns were checked.",
     findings: [...findings],
     characters: text.length,
     redacted: redacted + text.slice(end),

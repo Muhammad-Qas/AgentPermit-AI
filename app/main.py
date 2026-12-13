@@ -268,6 +268,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
                     params.extend([actor["id"], actor["agent"]])
                 pending_count = connection.execute(pending_query, params).fetchone()[0]
                 return {"agent": actor["agent"], "role": actor["role"], "project": actor["project"],
+                        "access": governance.guard_inventory(connection, actor),
                         "pending_reviews": pending_count, "expires": binding["expires"],
                         "events": audit(actor, connection)[:40]}
 

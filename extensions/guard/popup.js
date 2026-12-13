@@ -25,9 +25,13 @@ scan.addEventListener("click", async () => {
     if (scanResult?.status === "scanned") {
       const findings = scanResult.findings.length
         ? scanResult.findings.join(" · ")
-        : "No matching phrases";
+        : "No supported risk indicators detected";
       result.textContent =
-        findings + " (" + scanResult.characters + " characters checked).";
+        findings +
+        " (" +
+        scanResult.characters +
+        " characters checked). " +
+        scanResult.advice;
     } else {
       result.textContent = messages[scanResult?.status] ?? messages.unsupported;
     }

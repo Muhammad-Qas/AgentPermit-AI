@@ -104,7 +104,7 @@
           "outcome": "fn"
         }
       ],
-      "median_ms": 0.0319
+      "median_ms": 0.0326
     },
     "upgraded": {
       "cases": 13,
@@ -185,7 +185,7 @@
         }
       },
       "errors": [],
-      "median_ms": 0.1322
+      "median_ms": 0.0545
     }
   },
   "challenge": {
@@ -329,7 +329,7 @@
           "outcome": "fn"
         }
       ],
-      "median_ms": 0.0348
+      "median_ms": 0.051
     },
     "upgraded": {
       "cases": 17,
@@ -426,7 +426,7 @@
           "outcome": "fn"
         }
       ],
-      "median_ms": 0.0769
+      "median_ms": 0.1098
     }
   }
 }
