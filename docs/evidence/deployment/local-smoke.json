@@ -1,0 +1,23 @@
+{
+  "environment": "Clean detached Git checkout, Windows loopback, one worker",
+  "revision": "4828c58798d85472ba6d75542466060e79cc72c3",
+  "startup_to_ready_seconds": 9.12,
+  "concurrent_visitors": [
+    {
+      "decision": "ALLOW",
+      "fixture_event": 1,
+      "roundtrip_ms": 293.4
+    },
+    {
+      "decision": "ALLOW",
+      "fixture_event": 1,
+      "roundtrip_ms": 362.7
+    }
+  ],
+  "health": {
+    "status": "online",
+    "model_ready": true,
+    "mode": "restricted public demonstration"
+  },
+  "cloud_measurement": false
+}

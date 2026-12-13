@@ -102,3 +102,7 @@ The final gate passed the 79-test backend suite, Ruff, strict TypeScript, produc
 Reviewing the desktop Arena capture exposed that scrolling a long result set moved all navigation links outside the viewport. The desktop rail now stays within the viewport and scrolls independently when space is short. The product and engineering Chrome suites passed again. The engineering test checks visibility of the active link while viewing each captured workspace section.
 
 The final checkpoint also exercised navigation between the lab, governance and Arena at 390 px. Chrome confirmed the selected link stayed inside the horizontal viewport on each page and decoded the refreshed recording. A fresh full backend run passed 79 tests including the real HTTP SDK workflow. The five recorded integrity digests matched on recheck. The release retains the measured trials from this phase.
+
+## Prompt E · restricted public release candidate
+
+Verified the private GitHub destination and push permission. The backend and SDK suite passed 83 tests in a freshly installed environment. The release also verifies the compiled frontend, four Guard unit cases, browser workflows, guest isolation and fail-safe model behavior. A detached checkout started on loopback in 9.12 seconds and handled two concurrent visitors in separate fixtures. Original model, metadata and portrait checksums were preserved. External TLS, Render build verification and the print QR await an assigned, verified public URL. [Deployment guide](public-deployment.md)

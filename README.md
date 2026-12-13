@@ -77,3 +77,7 @@ The direct Python dependencies are in `requirements.in`. The tested Windows reso
 | `docs/` | Architecture, design lock, decisions, roadmap, model card, verification and screenshots |
 
 The local SQLite trust boundary, public demo identities and synthetic training distribution define the scope of this release. Optional provider integrations require server-side configuration. See the [architecture](docs/architecture.md), [model card](docs/model-card.md), [verification log](docs/progress.md) and [roadmap](docs/roadmap.md).
+
+## Public exhibition deployment
+
+The approved cloud configuration is one Render Free web service. It serves the accepted frontend, the restricted gateway, recorded lab and Arena results and the unpacked Guard download. A clean checkout includes the trusted serving model. Local exhibition startup and the public launcher are separate. [Deployment and verification guide](docs/public-deployment.md)

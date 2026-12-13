@@ -23,3 +23,7 @@ The creative release includes the illustrated gateway, isolated visitor missions
 ## Advanced engineering
 
 The local workbench now includes temporary service grants, suspension and revocation, request investigation, a Python client, bounded repeated Arena trials and a policy/ML comparison. The public-demo entry point has a separate, disposable store and a route allowlist. Exhibition preparation includes reviewing failed planner trials, arranging consented manual ChatGPT/Claude integration checks, a second-device install and an accessibility walkthrough. Hosted mission verification requires a separately authorized provider account and budget. The supplied Prompt B references E and F without defining their acceptance criteria. Track the remaining deployment and exhibition gates until those briefs arrive.
+
+## Public exhibition acceptance
+
+The single-service Render Free blueprint and the public workspace are prepared. Verify the assigned HTTPS URL, actual cloud startup, all four restricted scenarios and a physical phone on a separate network. Generate and decode the exhibition QR only after those deployment checks. Prompt F's scope has not been supplied. [Public release guide](public-deployment.md)

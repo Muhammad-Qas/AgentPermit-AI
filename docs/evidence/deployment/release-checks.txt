@@ -1,0 +1,79 @@
+Local restricted deployment verification. Chrome viewport emulation; dedicated deployment virtual environment.
+Strict TypeScript
+
+> agentpermit-console@0.1.0 check
+> tsc --project tsconfig.json --noEmit
+
+Production build
+
+> agentpermit-console@0.1.0 build
+> tsc --project tsconfig.json && esbuild src/scroll-story.ts --bundle --format=esm --target=es2022 --minify --outfile=public/build/scroll-story.js
+
+
+  public\build\scroll-story.js  17.6kb
+
+Done in 227ms
+Guard unit tests
+✔ Guard requests temporary tab access and has no automatic entry point (5.9576ms)
+✔ Guard inspects a bounded selection and returns only indicators (7.1084ms)
+✔ Empty and editable selections are skipped before reading content (9.4525ms)
+✔ Opening the popup never queries the tab until the scan button is clicked (4.56ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.6089
+Public visitor browser
+normal ALLOW 597 ms click to rendered result
+suspicious REVIEW 466 ms click to rendered result
+scope BLOCK 382 ms click to rendered result
+forbidden BLOCK 433 ms click to rendered result
+Local restricted profile 158.0.8127.108
+✔ Public gateway, evidence and responsive visitor navigation (25620.6247ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26847.6189
+Local workspace
+
+> agentpermit-console@0.1.0 test:browser
+> node --test --test-isolation=none tests/browser.test.mjs
+
+Chrome 158.0.8127.108 verified policy block, real-model hold, approval, audit and 390px layout.
+✔ Frosted Blue landing, gateway, review, audit and mobile console (39102.3972ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39871.7045
+Installed Guard
+✔ Guard scans a selected passage on toolbar activation in a disposable Chrome profile (4597.5628ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5765.8375
+Governance and Arena browser
+Verified in Chrome 158.0.8127.108
+✔ Workspace governance, effectiveness, archived Arena and scoped investigation (74742.9696ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76362.5414

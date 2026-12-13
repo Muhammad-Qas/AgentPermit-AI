@@ -28,3 +28,5 @@
 | 2026-12-13 | Bind service grants and reviews to an agent, task, document, tool and lifetime. | A second grant cannot authorize approval of a hold created under revoked authority. Suspension invalidates sessions and pending reviews. |
 | 2026-12-13 | Restrict the policy-only experimental path to anonymous SQLite memory. | A matched workload can compare actual controlled effects, and there is no production switch or HTTP route for reducing enforcement. |
 | 2026-12-13 | Offer a separate public ASGI entry point with a fresh private store and fixed routes. | The public profile has no reviewer, paid model, governance or persistent workspace operations. |
+| 2026-12-13 | Deploy the restricted gateway and static assets together on one Render Free Python service. | Matches the existing FastAPI runtime and ephemeral visitor fixtures. The frozen model can run without a paid provider or a laptop connection. |
+| 2026-12-13 | Store the exact serving artifact and metadata bytes in Git under deploy/model. | The cloud builder validates the original release hashes. The dataset, exhibition database, model runtime and provider secrets stay off the service. |
