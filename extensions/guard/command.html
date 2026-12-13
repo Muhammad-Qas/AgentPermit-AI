@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Security command center · AgentPermit Guard</title>
+    <link rel="stylesheet" href="guard.css" />
+    <script defer src="command.js"></script>
+  </head>
+  <body class="command">
+    <header><span aria-hidden="true">✓</span> AgentPermit Guard</header>
+    <main>
+      <h1>Security command center</h1>
+      <p>
+        Follow real actions submitted by integrated agents. Your gateway checks
+        permissions, assesses unusual behavior and records each outcome.
+      </p>
+      <form id="pair">
+        <label
+          >Workspace connection code
+          <input
+            id="code"
+            required
+            type="password"
+            autocomplete="off"
+            maxlength="64" /></label
+        ><button>Connect to gateway</button>
+      </form>
+      <p id="state" role="status">
+        Disconnected. Open Browser Guard in the signed-in local workspace to
+        create a read-only code.
+      </p>
+      <button id="disconnect" hidden>Disconnect</button>
+      <nav>
+        <a
+          href="http://127.0.0.1:8000/console#guard"
+          target="_blank"
+          rel="noreferrer"
+          >Pair Guard</a
+        >
+        ·
+        <a
+          href="http://127.0.0.1:8000/console#reviews"
+          target="_blank"
+          rel="noreferrer"
+          >Review held actions</a
+        >
+        ·
+        <a
+          href="http://127.0.0.1:8000/console#governance"
+          target="_blank"
+          rel="noreferrer"
+          >Manage agent access</a
+        >
+      </nav>
+      <p>
+        Reviews and permission changes require the appropriate workspace
+        account. This connection can only read activity.
+      </p>
+      <h2>Gateway activity</h2>
+      <label
+        >Decision
+        <select id="filter">
+          <option>All</option>
+          <option>ALLOW</option>
+          <option>REVIEW</option>
+          <option>BLOCK</option>
+        </select></label
+      >
+      <div id="events">Connect to view events.</div>
+      <small
+        >This view shows up to 40 recent authorized audit records. It cannot see
+        a chatbot’s private tools or conversations.</small
+      >
+    </main>
+  </body>
+</html>

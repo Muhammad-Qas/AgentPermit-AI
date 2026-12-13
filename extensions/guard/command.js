@@ -1,0 +1,137 @@
+const origin = "http://127.0.0.1:8000";
+const el = (id) => document.getElementById(id);
+let key = "",
+  records = [],
+  generation = 0,
+  timer,
+  pending;
+function render() {
+  const visible = records.filter(
+    (e) => el("filter").value === "All" || el("filter").value === e.decision,
+  );
+  const area = el("events");
+  const expanded = new Set(
+    Array.from(area.querySelectorAll("details[open]"), (row) => row.dataset.id),
+  );
+  area.replaceChildren();
+  if (!visible.length)
+    area.textContent = key
+      ? "No matching events in this session’s scope."
+      : "Connect to view events.";
+  for (const event of visible) {
+    const row = document.createElement("details"),
+      title = document.createElement("summary"),
+      info = document.createElement("p");
+    row.dataset.id = String(event.id);
+    row.open = expanded.has(row.dataset.id);
+    title.textContent =
+      event.decision +
+      " · " +
+      event.agent +
+      " · " +
+      event.tool.replaceAll("_", " ") +
+      " · " +
+      event.resource_id;
+    const risk =
+      event.score == null
+        ? "No score recorded."
+        : "Behavioral score " +
+          event.score.toFixed(2) +
+          " against a review threshold of " +
+          event.threshold.toFixed(2) +
+          ".";
+    info.textContent =
+      new Date(event.ts * 1000).toLocaleString() +
+      " · " +
+      event.phase +
+      ". " +
+      event.reason.replaceAll("_", " ").toLowerCase() +
+      ". " +
+      risk +
+      " Outcome: " +
+      event.execution +
+      ". Policy " +
+      event.policy_version +
+      ". Request " +
+      event.request_id;
+    row.append(title, info);
+    area.append(row);
+  }
+}
+function stop(message) {
+  generation++;
+  clearTimeout(timer);
+  pending?.abort();
+  key = "";
+  records = [];
+  render();
+  el("disconnect").hidden = true;
+  el("state").textContent = message;
+}
+async function poll() {
+  const current = generation;
+  if (!key) return;
+  pending = new AbortController();
+  try {
+    const r = await fetch(origin + "/api/guard/activity", {
+      headers: { Authorization: "Bearer " + key },
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.any([pending.signal, AbortSignal.timeout(5000)]),
+    });
+    if (current !== generation) return;
+    if (r.status === 401 || r.status === 403)
+      return stop(
+        "Connection expired or unavailable for this profile. Pair again in the local workspace.",
+      );
+    if (!r.ok) throw Error();
+    const data = await r.json();
+    if (current !== generation) return;
+    records = data.events;
+    render();
+    el("state").textContent =
+      "Connected · " +
+      data.role +
+      " · project " +
+      data.project +
+      " · checked " +
+      new Date().toLocaleTimeString();
+  } catch {
+    if (current !== generation) return;
+    records = [];
+    render();
+    el("state").textContent =
+      "Gateway offline or unreachable. Retrying while this view is open.";
+  }
+  if (current === generation)
+    timer = setTimeout(poll, document.hidden ? 15000 : 3500);
+}
+el("pair").onsubmit = async (e) => {
+  e.preventDefault();
+  stop("Connecting…");
+  const current = generation,
+    code = el("code").value.trim();
+  el("code").value = "";
+  if (!/^[A-Za-z0-9_-]{43}$/.test(code))
+    return stop("Enter the connection code from Browser Guard.");
+  try {
+    const granted = await chrome.permissions.request({
+      origins: ["http://127.0.0.1/*"],
+    });
+    if (current !== generation) return;
+    if (!granted) return stop("Local gateway access was declined.");
+    key = code;
+    el("disconnect").hidden = false;
+    void poll();
+  } catch {
+    if (current === generation)
+      stop("Local gateway permission is unavailable.");
+  }
+};
+el("filter").onchange = render;
+el("disconnect").onclick = () =>
+  stop(
+    "Disconnected. Revoke the code in the workspace to invalidate it everywhere.",
+  );
+window.addEventListener("pagehide", () => stop("Disconnected."));

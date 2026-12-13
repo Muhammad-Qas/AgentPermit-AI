@@ -6,6 +6,7 @@ const messages = {
   editable: "Select ordinary page text outside editable fields.",
 };
 scan.addEventListener("click", async () => {
+  document.dispatchEvent(new CustomEvent("guard-preview", { detail: "" }));
   scan.disabled = true;
   result.textContent = "Checking the selected passage…";
   try {
@@ -15,9 +16,12 @@ scan.addEventListener("click", async () => {
     });
     const [frame] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ["inspect.js"],
+      files: ["detect.js", "inspect.js", "selection.js"],
     });
     const scanResult = frame?.result;
+    document.dispatchEvent(
+      new CustomEvent("guard-preview", { detail: scanResult?.redacted || "" }),
+    );
     if (scanResult?.status === "scanned") {
       const findings = scanResult.findings.length
         ? scanResult.findings.join(" · ")

@@ -105,4 +105,6 @@ The final checkpoint also exercised navigation between the lab, governance and A
 
 ## Prompt E · restricted public release candidate
 
+Local exhibition development continues in [the Guard release handoff](guard-exhibition.md) on a separate branch.
+
 Verified the private GitHub destination and push permission. The backend and SDK suite passed 83 tests in a freshly installed environment. The release also verifies the compiled frontend, four Guard unit cases, browser workflows, guest isolation and fail-safe model behavior. A detached checkout started on loopback in 9.12 seconds and handled two concurrent visitors in separate fixtures. Original model, metadata and portrait checksums were preserved. External TLS, Render build verification and the print QR await an assigned, verified public URL. [Deployment guide](public-deployment.md)

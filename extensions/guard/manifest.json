@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "AgentPermit Guard",
-  "version": "0.1.0",
-  "description": "Check selected text for governance cues after an explicit scan.",
+  "version": "2.0.0",
+  "description": "Monitor scoped gateway activity and inspect selected text or a draft on demand.",
+  "optional_host_permissions": ["http://127.0.0.1/*"],
   "permissions": ["activeTab", "scripting"],
   "action": {
     "default_popup": "popup.html",
     "default_title": "AgentPermit Guard"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:8000"
   }
 }

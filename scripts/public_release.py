@@ -8,7 +8,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "deploy/model"
 EVIDENCE = ROOT / "docs/evidence/engineering"
-GUARD = ("manifest.json", "guard.css", "inspect.js", "popup.html", "popup.js")
+GUARD = (
+    "manifest.json", "guard.css", "inspect.js", "popup.html", "popup.js",
+    "command.html", "command.js", "protect.js", "detect.js", "draft.js",
+    "companion.js", "selection.js",
+)
 
 
 def verify():

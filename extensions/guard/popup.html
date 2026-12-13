@@ -4,18 +4,44 @@
     <meta charset="utf-8" />
     <title>AgentPermit Guard</title>
     <link rel="stylesheet" href="guard.css" />
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'" />
+    <script defer src="detect.js"></script>
+    <script defer src="protect.js"></script>
     <script defer src="popup.js"></script>
   </head>
   <body>
     <header><span aria-hidden="true">✓</span>AgentPermit Guard</header>
     <main>
-      <h1>Check before sharing.</h1>
+      <h1>Your agent activity</h1>
+      <a class="entry" href="command.html" target="_blank" rel="noopener"
+        >Open command center</a
+      >
+      <h2>Check before sharing.</h2>
       <p>
         Select a passage on the page, then scan up to 4,096 characters for
         transfer, approval and sensitive-data language.
       </p>
       <button id="scan">Scan selection</button>
       <section role="status" aria-live="polite" id="result"></section>
+      <button id="draft">Scan unsent prompt</button>
+      <button id="companion">Show on-page checker</button>
+      <details>
+        <summary>Paste a passage</summary>
+        <label
+          >Text to inspect<textarea
+            id="paste"
+            maxlength="4097"
+          ></textarea></label
+        ><button id="manual">Inspect pasted text</button>
+      </details>
+      <div id="safe" hidden>
+        <label
+          >Review the proposed copy<textarea
+            id="preview"
+            readonly
+          ></textarea></label
+        ><button id="copy">Copy reviewed text</button>
+      </div>
       <small>Advisory scan · Selected text stays in Chrome</small>
     </main>
   </body>

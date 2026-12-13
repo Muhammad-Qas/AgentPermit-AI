@@ -1,6 +1,48 @@
 * {
   box-sizing: border-box;
 }
+.command {
+  width: min(100%, 760px);
+  margin: auto;
+  min-height: 100vh;
+  padding: 16px;
+}
+.command main {
+  min-height: 65vh;
+}
+.command details {
+  padding: 12px 0;
+  border-bottom: 1px solid #cad8e7;
+  overflow-wrap: anywhere;
+}
+.command nav {
+  padding: 12px 0;
+}
+summary {
+  cursor: pointer;
+}
+a {
+  color: #154e86;
+}
+.entry {
+  display: inline-block;
+  background: #155a9e;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+textarea,
+input,
+select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 8px;
+  font: inherit;
+}
+textarea {
+  min-height: 6em;
+}
 body {
   width: 336px;
   margin: 0;
