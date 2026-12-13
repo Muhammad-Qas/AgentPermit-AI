@@ -157,6 +157,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
     def health():
         return {
             "status": "online",
+            **({} if public_demo else {"guard_version": 2}),
             "model_ready": app.state.risk.model is not None,
             "mode": "restricted public demonstration" if public_demo else "fictional localhost sandbox",
         }
@@ -260,8 +261,15 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
                 if not binding:
                     raise HTTPException(401, "Pair Guard from the local workspace.")
                 actor = auth.identity(connection, binding["parent"])
+                pending_query = "SELECT count(*) FROM reviews WHERE project=? AND status='PENDING' AND expires>?"
+                params = [actor["project"], time.time()]
+                if actor["role"] != "REVIEWER":
+                    pending_query += " AND user_id=? AND agent=?"
+                    params.extend([actor["id"], actor["agent"]])
+                pending_count = connection.execute(pending_query, params).fetchone()[0]
                 return {"agent": actor["agent"], "role": actor["role"], "project": actor["project"],
-                        "expires": binding["expires"], "events": audit(actor, connection)[:40]}
+                        "pending_reviews": pending_count, "expires": binding["expires"],
+                        "events": audit(actor, connection)[:40]}
 
     @app.get("/api/reviews")
     def reviews(user=Depends(current), connection=Depends(db)):

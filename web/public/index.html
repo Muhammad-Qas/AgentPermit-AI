@@ -53,9 +53,9 @@
               Let AI act.<br /><em>Keep humans<br />in control.</em>
             </h1>
             <p>
-              An AI agent can read a document, draft a reply or send a file.
-              AgentPermit checks its permissions and detects risky behavior
-              before a tool can act.
+              Asking an AI assistant to draft a report shouldn't give it permission
+              to send the file. AgentPermit checks each tool request and holds
+              unusual activity for someone to review.
             </p>
             <div class="hero-actions">
               <a class="cta" href="#live-flow">Experience Live Demo ↗</a
@@ -124,8 +124,8 @@
         <div>
           <h2>Permission is only the first check.</h2>
           <p>
-            An agent can have permission to read a file and still behave
-            unusually. The two checks answer different questions.
+            Reading one assigned file is ordinary. Reading a dozen in quick
+            succession can call for a closer look, even with permission.
           </p>
           <a href="/console#model">Explore behavioral intelligence ↗</a>
         </div>
@@ -134,7 +134,7 @@
             <b>01</b>
             <div>
               <h3>May it act?</h3>
-              <p>Identity, resource and destination determine permission.</p>
+              <p>The gateway checks who is asking, which file they need and where the result would go.</p>
             </div>
           </article>
           <article>
@@ -142,8 +142,8 @@
             <div>
               <h3>Should someone review it?</h3>
               <p>
-                The trained model compares an eligible request with patterns of
-                recent activity.
+                In our fictional lab workload, behavioral scoring held 36 of 60
+                suspicious requests. Both configurations blocked all nine forbidden actions.
               </p>
             </div>
           </article>
@@ -189,9 +189,9 @@
         <div>
           <h2>Put a gateway before the tool.</h2>
           <p>
-            Integrate through the authenticated action endpoint. Every
-            submission has a request ID that connects its decision, execution
-            and audit evidence.
+            Connect an agent through the SDK or the action API. Follow its
+            request ID to see what it asked for, who authorized it and whether
+            the tool actually ran.
           </p>
           <a class="cta" href="/console">Launch workspace ↗</a>
         </div>

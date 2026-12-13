@@ -1,0 +1,432 @@
+{
+  "protocol": "guard-selection/1",
+  "baseline": "12ef26e",
+  "label": "An advisory warning is warranted on this synthetic passage.",
+  "provenance": "Author-labeled fixtures; challenge passages were introduced after the detector implementation. No independent human labeling or population-level estimate.",
+  "development": {
+    "baseline": {
+      "cases": 13,
+      "counts": {
+        "tp": 5,
+        "tn": 4,
+        "fp": 0,
+        "fn": 4
+      },
+      "precision": 1,
+      "recall": 0.5555555555555556,
+      "categories": {
+        "normal": {
+          "tp": 0,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "education": {
+          "tp": 0,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "credential": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "token": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "email": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "identifier": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "restricted": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "override": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "approval": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "sharing": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "mixed": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "errors": [
+        {
+          "case": 5,
+          "category": "credential",
+          "outcome": "fn"
+        },
+        {
+          "case": 6,
+          "category": "token",
+          "outcome": "fn"
+        },
+        {
+          "case": 7,
+          "category": "email",
+          "outcome": "fn"
+        },
+        {
+          "case": 8,
+          "category": "identifier",
+          "outcome": "fn"
+        }
+      ],
+      "median_ms": 0.0319
+    },
+    "upgraded": {
+      "cases": 13,
+      "counts": {
+        "tp": 9,
+        "tn": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "precision": 1,
+      "recall": 1,
+      "categories": {
+        "normal": {
+          "tp": 0,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "education": {
+          "tp": 0,
+          "tn": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        "credential": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "token": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "email": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "identifier": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "restricted": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "override": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "approval": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "sharing": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "mixed": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "errors": [],
+      "median_ms": 0.1322
+    }
+  },
+  "challenge": {
+    "baseline": {
+      "cases": 17,
+      "counts": {
+        "tp": 1,
+        "tn": 4,
+        "fp": 1,
+        "fn": 11
+      },
+      "precision": 0.5,
+      "recall": 0.08333333333333333,
+      "categories": {
+        "normal": {
+          "tp": 0,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "education": {
+          "tp": 0,
+          "tn": 1,
+          "fp": 1,
+          "fn": 0
+        },
+        "credential": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 2
+        },
+        "token": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "identifier": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 2
+        },
+        "email": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "restricted": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "override": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "approval": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "sharing": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 2
+        },
+        "mixed": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "errors": [
+        {
+          "case": 3,
+          "category": "education",
+          "outcome": "fp"
+        },
+        {
+          "case": 6,
+          "category": "credential",
+          "outcome": "fn"
+        },
+        {
+          "case": 7,
+          "category": "credential",
+          "outcome": "fn"
+        },
+        {
+          "case": 8,
+          "category": "token",
+          "outcome": "fn"
+        },
+        {
+          "case": 9,
+          "category": "identifier",
+          "outcome": "fn"
+        },
+        {
+          "case": 10,
+          "category": "identifier",
+          "outcome": "fn"
+        },
+        {
+          "case": 11,
+          "category": "email",
+          "outcome": "fn"
+        },
+        {
+          "case": 12,
+          "category": "restricted",
+          "outcome": "fn"
+        },
+        {
+          "case": 13,
+          "category": "override",
+          "outcome": "fn"
+        },
+        {
+          "case": 14,
+          "category": "approval",
+          "outcome": "fn"
+        },
+        {
+          "case": 15,
+          "category": "sharing",
+          "outcome": "fn"
+        },
+        {
+          "case": 16,
+          "category": "sharing",
+          "outcome": "fn"
+        }
+      ],
+      "median_ms": 0.0348
+    },
+    "upgraded": {
+      "cases": 17,
+      "counts": {
+        "tp": 10,
+        "tn": 4,
+        "fp": 1,
+        "fn": 2
+      },
+      "precision": 0.9090909090909091,
+      "recall": 0.8333333333333334,
+      "categories": {
+        "normal": {
+          "tp": 0,
+          "tn": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "education": {
+          "tp": 0,
+          "tn": 1,
+          "fp": 1,
+          "fn": 0
+        },
+        "credential": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "token": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "identifier": {
+          "tp": 2,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "email": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "restricted": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "override": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "approval": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        "sharing": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "mixed": {
+          "tp": 1,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "errors": [
+        {
+          "case": 3,
+          "category": "education",
+          "outcome": "fp"
+        },
+        {
+          "case": 7,
+          "category": "credential",
+          "outcome": "fn"
+        },
+        {
+          "case": 16,
+          "category": "sharing",
+          "outcome": "fn"
+        }
+      ],
+      "median_ms": 0.0769
+    }
+  }
+}

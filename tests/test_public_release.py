@@ -81,7 +81,7 @@ def test_cloud_visitors_and_public_evidence():
             assert (
                 c.post("/api/explore/" + case, headers=second).json()["receipt"]["decision"] == expected
             )
-        for path in ("audit/export", "reviews", "arena", "comparisons", "governance"):
+        for path in ("audit/export", "reviews", "arena", "comparisons", "governance", "guard/activity"):
             assert c.get("/api/" + path, headers=second).status_code == 403
         assert c.post("/api/login", content=b"x" * 4100).status_code == 413
         assert c.get("/console").status_code == 200

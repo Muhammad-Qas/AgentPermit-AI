@@ -1,5 +1,14 @@
 const origin = "http://127.0.0.1:8000";
 const el = (id) => document.getElementById(id);
+const explanation = {
+  DESTINATION_DENIED: "The destination is outside the permitted boundary",
+  RESOURCE_DENIED: "The agent has no permission for the requested resource",
+  ROLE_DENIED: "This agent’s role cannot use the requested tool",
+  POLICY_OK: "The request passed permission and behavioral checks",
+  HIGH_ML_RISK: "Recent activity reached the threshold for a human review",
+  MODEL_UNAVAILABLE: "Behavioral assessment was unavailable, so the gateway held the request",
+  QUOTA_EXCEEDED: "The agent reached its request limit",
+};
 let key = "",
   records = [],
   generation = 0,
@@ -45,7 +54,7 @@ function render() {
       " · " +
       event.phase +
       ". " +
-      event.reason.replaceAll("_", " ").toLowerCase() +
+      (explanation[event.reason] ?? event.reason.replaceAll("_", " ").toLowerCase()) +
       ". " +
       risk +
       " Outcome: " +
@@ -95,6 +104,8 @@ async function poll() {
       data.role +
       " · project " +
       data.project +
+      (data.agent ? " · agent " + data.agent : "") +
+      " · pending reviews " + data.pending_reviews +
       " · checked " +
       new Date().toLocaleTimeString();
   } catch {

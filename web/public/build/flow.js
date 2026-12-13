@@ -315,7 +315,7 @@ export function guardPreview(root, showIntro = true) {
     ];
     root.innerHTML =
         (showIntro
-            ? '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>Check a selected passage before sharing. Guard gives local advice in Chrome. Integrated tool actions go through the AgentPermit gateway.</p><a href="/console#guard">Open installation guide ↗</a></div>'
+            ? '<div class="guard-copy"><div class="section-sign" aria-hidden="true">✓</div><h2>AgentPermit Guard</h2><p>Follow connected agents in Chrome. See which actions ran, which were blocked and which need a person. You can also inspect a passage before sharing it.</p><a href="/console#guard">Open installation guide ↗</a></div>'
             : "") +
             '<div class="guard-demo"><div class="browser-chrome"><i aria-hidden="true"></i><span>research.example / assistant</span><small>Interactive preview</small></div><div class="sample-chat"><small>Fictional conversation</small><p class="chat-prompt">Help me prepare the research handoff.</p><label class="sample-picker">Fictional passage <select></select></label><blockquote></blockquote></div><div class="guard-toolbar"><button type="button" class="soft" data-select>Select passage</button><button type="button" class="soft" data-open disabled>Open Guard</button></div><div class="guard-pop" hidden><strong>AgentPermit Guard</strong><button type="button" class="soft" data-scan>Scan this sample</button><p class="guard-explanation"></p></div><p role="status"></p></div>';
     const select = root.querySelector("select");

@@ -24,6 +24,7 @@ def test_guard_capability_scope_and_lifetime(env):
     model.p = 0.99
     act(client, owner)
     events = client.get(feed, headers=view).json()["events"]
+    assert client.get(feed, headers=view).json()["pending_reviews"] == 1
     assert [e["decision"] for e in events] == ["REVIEW", "BLOCK", "ALLOW"]
     assert all(e["agent"] == "atlas" and "content" not in e for e in events)
     with closing(connect(path)) as db:

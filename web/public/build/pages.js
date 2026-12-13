@@ -92,22 +92,35 @@ export function guardPage(root) {
             '<div class="guard-workspace"><section id="guard-preview" aria-label="Fictional selection preview"></section><section class="card"><h2>Use Guard in Chrome</h2><ol><li>Open <code>chrome://extensions</code> and enable Developer mode.</li><li>Choose <strong>Load unpacked</strong> and select <code>extensions/guard</code>.</li><li>Select a passage on a web page, open Guard, then choose <strong>Scan selection</strong>.</li></ol><details><summary>What can Guard read?</summary><p>A scan checks up to 4,096 selected characters on the active page. It skips editable fields and returns local phrase indicators. The popup saves no history.</p></details></section></div>';
     const panel = document.createElement("section");
     panel.className = "card";
-    panel.innerHTML = '<h2>Connect the security command center</h2><p><a href="/guard.zip">Download Guard for Chrome</a> and extract the ZIP. Open the installed extension and choose Command center. This ten-minute code grants read-only access to your visible audit events. Signing out ends access.</p><button class="primary" data-pair>Create connection code</button> <button data-stop>Revoke connection</button><p><label>Private connection code <input readonly type="password" autocomplete="off"></label></p><p role="status"></p>';
+    panel.innerHTML = '<h2>Connect the security command center</h2><p><a href="/guard.zip">Download Guard for Chrome</a> and extract the ZIP. Open the installed extension and choose Command center. This ten-minute code grants read-only access to your visible audit events. Signing out ends access.</p><button class="primary" data-pair>Create connection code</button> <button data-copy disabled>Copy code</button> <button data-stop>Revoke connection</button><p><label>Private connection code <input readonly type="password" autocomplete="off"></label></p><p role="status"></p>';
     root.querySelector(".guard-workspace").before(panel);
     const field = panel.querySelector("input");
     const status = panel.querySelector('[role="status"]');
+    const copy = panel.querySelector("[data-copy]");
     panel.onclick = async (event) => {
         const button = event.target;
         if (!(button instanceof HTMLButtonElement))
             return;
+        if (button === copy) {
+            try {
+                await navigator.clipboard.writeText(field.value);
+                status.textContent = "Code copied. Paste it into Guard on this laptop.";
+            }
+            catch {
+                field.focus();
+                field.select();
+                status.textContent = "Clipboard unavailable. Copy the selected code manually.";
+            }
+            return;
+        }
+        copy.disabled = true;
         const pair = button.hasAttribute("data-pair");
         field.value = "";
         try {
             if (pair) {
                 field.value = (await api("guard/pair", {})).code;
-                field.focus();
-                field.select();
-                status.textContent = "Copy the selected code and paste it into Guard.";
+                copy.disabled = false;
+                status.textContent = "Choose Copy code, then paste it into Guard.";
             }
             else {
                 await api("guard/disconnect", {});
