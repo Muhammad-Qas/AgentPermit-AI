@@ -32,7 +32,7 @@ export async function recordMotion(browser, base, filename) {
   await verifyVideo(browser, filename, [896, 576]);
 }
 
-async function verifyVideo(browser, filename, expectedSize) {
+export async function verifyVideo(browser, filename, expectedSize) {
   const bytes = await readFile(filename);
   assert.ok(
     bytes.length > 4096,

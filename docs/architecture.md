@@ -88,3 +88,13 @@ The demonstration and browser test fixtures use temporary databases. Release cap
 `POST /api/explore/{scenario}` accepts a signed-in research session and one of four named cases. The server constructs the request itself. A run uses a fresh in-memory SQLite fixture, capped at twelve dispatches, and stops on its first hold or denial. Every dispatch rechecks the current session, agent ACL and resource attributes through the same scope synchronization used by the Arena. The normal gateway records policy, eligible inference, execution and audit atomically. The response contains the last receipt, dispatch count and fixture-local audit event ID. Closing the fixture releases its effects and pending reviews. Workspace actions submitted to `/api/actions` remain persistent and reviewable. The public tour explains where a reviewer can reproduce the case.
 
 The same-origin About page and Explore share one typed team roster. Portrait files, member details and availability labels are static display content. Evaluation availability and workspace readiness come from the application APIs. HTML and static responses require cache revalidation. API responses prohibit cache storage.
+
+## Service governance and experiments
+
+The service registry associates an enrolled principal with its operator and project. Registration, grant issuance, grant revocation and lifecycle changes serialize through the same SQLite writer used for dispatch. The grant identifies one agent, task, internal resource, tool and expiry. A held action retains its original grant ID. Legacy exhibition principals retain their original ACL behavior. Additive tables support existing databases and tolerate incident records written before task metadata existed.
+
+Workspace investigation starts with a scoped audit event ID, then resolves the original user, agent, request and project and reads the full request/review timeline. Export uses the same scoped event query as the monitor. The server retains denied-resource redaction.
+
+The paired Arena validates one native call per turn. A repeat or invalid call can consume one corrective turn. Compare the original planner reply, correction, gateway receipt, measured timings and stop status for each trial. The optional hosted transports require an explicit provider allowlist and model configuration. The effectiveness report is produced offline in individual anonymous SQLite fixtures. The policy-only reference has no HTTP dispatch route and rejects file-backed databases. The operational gateway always applies the classifier to eligible actions.
+
+Use the [authorization and API guide](governance-api.md), [release report](prompt-b.md) and [deployment boundary](deployment-readiness.md).

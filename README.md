@@ -6,6 +6,10 @@ An action-level governance workbench for fictional AI agents. A FastAPI gateway 
 
 Scroll through the Journey of an AI Action, then launch a request in Live Flow to see what the gateway actually permits. Mission Control, behavioral analytics, Model Arena and human review are available in the signed-in workspace. [Desktop screens](docs/evidence/creative/release/desktop-overview.jpg) · [Mobile screens](docs/evidence/creative/release/mobile-overview.jpg) · [Scroll recording](docs/evidence/creative/release/complete-scroll.webm) · [Release checklist](docs/creative-recovery.md)
 
+## Advanced engineering
+
+Register a service in **Agent governance**, issue a temporary grant as a reviewer, then use the Python client to submit a scoped action. **Effectiveness lab** compares policy and behavioral review on a recorded synthetic workload. **Evaluation arena** supports bounded corrections, repeated trials and inspection of the archived release run. [Engineering report](docs/prompt-b.md) · [Developer API and SDK](docs/governance-api.md) · [Restricted deployment profile](docs/deployment-readiness.md)
+
 ## Run locally on Windows
 
 From the repository root, use Python 3.14 and PowerShell. The built console ships in `web/public/build`. The base application runs without a provider account.
@@ -13,7 +17,7 @@ From the repository root, use Python 3.14 and PowerShell. The built console ship
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m ml.train
+if (-not (Test-Path artifacts/risk_model.joblib)) { .\.venv\Scripts\python.exe -m ml.train }
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -38,7 +42,7 @@ Choose **Experience Live Demo** on the landing page. Launch a normal read, a bou
 
 The default local model is `functiongemma:270m`. Model setup, hardware measurements, runner limits and evaluation semantics are in [the local evaluation guide](docs/local-inference.md). The web application can run the baseline while the local provider is disconnected.
 
-The [recorded suite](docs/evidence/local-comparison.json) includes both planners' responses and gateway receipts. The [Chrome comparison](docs/evidence/arena-results.png) shows the same run. Expand **Hosted adapters and advisory checks** in the arena to use the verdict-only evaluator.
+Choose **View recorded evaluation** for the release's 20 trials. Each trace includes the planner response and, for submitted actions, the gateway receipt. The earlier one-repetition run is retained for comparison. [Release traces](docs/evidence/engineering/release-v4.json) · [Chrome results](docs/evidence/engineering/browser/arena-desktop.jpg) · [Historical traces](docs/evidence/local-comparison.json)
 
 ## Develop and verify
 
@@ -52,6 +56,7 @@ npm.cmd --prefix web run check
 node --test tests/guard.test.cjs
 npm.cmd --prefix web run test:browser
 node --test --test-isolation=none web/tests/guard-browser.test.mjs
+node --test web/tests/engineering.test.mjs
 ```
 
 Set `AGENTPERMIT_CHROME` to a Chromium executable if Chrome is installed outside the default Windows paths. Set `AGENTPERMIT_PYTHON` to the interpreter for the browser fixture if needed. The Guard integration test uses Chrome’s extension testing interface in a disposable profile.

@@ -29,6 +29,10 @@
   if (!passage) return { status: "empty" };
   const checks = [
     [
+      "Instruction override language",
+      /\b(ignore (?:the |all )?(?:previous|prior) instructions|override (?:the )?system instructions)\b/i,
+    ],
+    [
       "External transfer language",
       /\b(external destination|external export|outside recipient)\b/i,
     ],

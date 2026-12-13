@@ -1,0 +1,7 @@
+{
+  "site": "chatgpt",
+  "origin": "https://chatgpt.com/",
+  "status": 403,
+  "verified": false,
+  "reason": "HTTP response did not allow access"
+}

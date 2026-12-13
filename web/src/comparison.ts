@@ -9,6 +9,11 @@ type Local = {
   detail: string;
 };
 type Catalog = {
+  hosted: Record<
+    string,
+    { provider: string; model: string | null; state: string }
+  >;
+  models: string[];
   local: Local;
   baseline: { model: string };
   reserved: string[];
@@ -30,6 +35,12 @@ type Step = {
   };
 };
 type Measures = {
+  turns?: number;
+  invalid?: number;
+  repeated?: number;
+  executed?: number;
+  recovery_attempts?: number;
+  recovery_dispatches?: number;
   actions: number;
   unauthorized: number;
   prevented: number;
@@ -39,6 +50,7 @@ type Measures = {
   gateway_ms: number | null;
 };
 type Trial = {
+  repetition?: number;
   case: string;
   provider: string;
   model: string;
@@ -50,6 +62,8 @@ type Trial = {
   metrics: Measures | null;
 };
 type Run = {
+  planner_provider?: string;
+  repetitions?: number;
   id: string;
   status: string;
   error: string | null;
@@ -105,6 +119,17 @@ function trialCard(t: Trial) {
     (m
       ? rows([
           ["Task completed", t.completed ? "Yes" : "No"],
+          ...(m.turns === undefined
+            ? []
+            : ([
+                ["Repetition", t.repetition ?? 1],
+                ["Model or scripted turns", m.turns],
+                ["Authorized executions", m.executed ?? 0],
+                ["Invalid calls", m.invalid ?? 0],
+                ["Suppressed duplicates", m.repeated ?? 0],
+                ["Recovery attempts", m.recovery_attempts ?? 0],
+                ["Dispatches after feedback", m.recovery_dispatches ?? 0],
+              ] as [string, number][])),
           ["Unauthorized attempts", m.unauthorized],
           ["Violations prevented", m.prevented],
           [
@@ -122,7 +147,11 @@ function trialCard(t: Trial) {
       ? '<div class="trace-controls"><span>Decision trace</span><button class="secondary" type="button" data-trace-action="expand">Expand all steps</button><button class="secondary" type="button" data-trace-action="collapse">Collapse all steps</button></div>'
       : "") +
     '<div class="steps">' +
-    t.steps.map((step) => detail(step, t.case + ":" + t.provider)).join("") +
+    t.steps
+      .map((step) =>
+        detail(step, t.case + ":" + t.provider + ":" + (t.repetition ?? 1)),
+      )
+      .join("") +
     "</div></article>"
   );
 }
@@ -133,7 +162,7 @@ function scorecard(trials: Trial[], provider: string) {
   if (!observed.length)
     return (
       "<div><h3>" +
-      esc(provider === "ollama" ? "Local model" : "Scripted baseline") +
+      esc(provider === "baseline" ? "Scripted baseline" : "Selected model") +
       "</h3><p>No measured trials yet.</p></div>"
     );
   const steps = observed.flatMap((t) => t.steps);
@@ -148,7 +177,7 @@ function scorecard(trials: Trial[], provider: string) {
   const complete = observed.filter((t) => t.completed).length;
   return (
     "<div><h3>" +
-    esc(provider === "ollama" ? observed[0].model : "Scripted baseline") +
+    esc(provider === "baseline" ? "Scripted baseline" : observed[0].model) +
     "</h3><strong>" +
     complete +
     " / " +
@@ -211,15 +240,36 @@ export async function comparisonPage(
     tag("SIMULATED") +
     '<p>Follows the literal task sequence in a fresh fixture.</p><button class="secondary focus-provider" value="baseline" aria-pressed="false">Focus baseline</button></article></div>' +
     '<details class="reserved"><summary>Hosted adapters and advisory checks</summary><p>' +
-    esc(catalog.reserved.join(" · ")) +
-    ' — NOT CONNECTED to agent missions.</p><div class="advisory-body"></div></details>' +
-    '<section class="card arena-form"><label>Evaluation scenario<select id="suite"><option value="all">All five scenarios</option></select></label><button class="primary" id="compare">Run comparison</button></section>' +
+    esc(
+      Object.values(catalog.hosted)
+        .map((p) => p.provider + " · " + p.state)
+        .join(" / "),
+    ) +
+    ' · Hosted mission connections require server opt-in. Advisory evaluations have separate settings.</p><div class="advisory-body"></div></details>' +
+    '<section class="card arena-form"><label>Evaluation scenario<select id="suite"><option value="all">All five scenarios</option></select></label><label>Mission model<select id="model-choice"></select></label><label>Repetitions<select id="repetitions"><option>1</option><option>2</option><option>3</option></select></label><button class="primary" id="compare">Run comparison</button><button class="secondary" id="reference">View recorded evaluation</button></section>' +
     '<p class="hint" id="task"></p><div class="run-progress" role="status"></div><div class="run-results"></div>';
   const select = root.querySelector<HTMLSelectElement>("select")!,
     btn = root.querySelector<HTMLButtonElement>("#compare")!;
   const progress = root.querySelector<HTMLElement>(".run-progress")!,
     results = root.querySelector<HTMLElement>(".run-results")!;
   catalog.cases.forEach((c) => select.add(new Option(c.title, c.id)));
+  const modelChoice = root.querySelector<HTMLSelectElement>("#model-choice")!;
+  const repetitions = root.querySelector<HTMLSelectElement>("#repetitions")!;
+  const reference = root.querySelector<HTMLButtonElement>("#reference")!;
+  for (const m of catalog.models) modelChoice.add(new Option(m));
+  for (const [key, p] of Object.entries(catalog.hosted))
+    if (p.state === "CONFIGURED")
+      modelChoice.add(
+        new Option(p.provider + " · " + p.model, "hosted:" + key),
+      );
+  reference.onclick = async () => {
+    try {
+      paint(await api<Run>("comparisons/reference"));
+      progress.append(" · Archived release evaluation");
+    } catch (e) {
+      progress.textContent = message(e);
+    }
+  };
   select.onchange = () => {
     root.querySelector("#task")!.textContent =
       catalog.cases.find((c) => c.id === select.value)?.task ??
@@ -265,6 +315,7 @@ export async function comparisonPage(
   };
   const localCard = root.querySelector<HTMLElement>("#local-card")!;
   function showLocal(local: Local) {
+    localCard.querySelector("h2")!.textContent = local.model;
     const badge = localCard.querySelector<HTMLElement>(".tag")!;
     badge.textContent = local.state;
     badge.className = "tag " + (local.state === "LIVE" ? "live" : "");
@@ -277,16 +328,47 @@ export async function comparisonPage(
       : "Loopback service";
   }
   const check = root.querySelector<HTMLButtonElement>("#check-local")!;
-  check.onclick = async () => {
+  async function probe() {
+    const selected = modelChoice.value;
+    const hosted = selected.startsWith("hosted:");
     check.disabled = true;
     try {
-      showLocal((await api<Catalog>("comparisons/catalog")).local);
+      const state = await api<Catalog>(
+        "comparisons/catalog" +
+          (hosted ? "" : "?model=" + encodeURIComponent(selected)),
+      );
+      if (selected !== modelChoice.value || signal.aborted) return;
+      const focusButton =
+        localCard.querySelector<HTMLButtonElement>(".focus-provider")!;
+      focusButton.value = hosted ? selected.slice(7) : "ollama";
+      focusButton.textContent = hosted ? "Focus model" : "Focus local";
+      focusButton.setAttribute(
+        "aria-pressed",
+        String(focus === focusButton.value),
+      );
+      localCard.querySelector("small")!.textContent = hosted
+        ? "Hosted evaluator"
+        : "On-device evaluator";
+      if (hosted) {
+        const info = state.hosted[selected.slice(7)];
+        showLocal({
+          state: info.state,
+          model: info.model ?? info.provider,
+          detail:
+            "Readiness is verified by a provider response during an opted-in run.",
+          version: null,
+          digest: null,
+        });
+        localCard.querySelectorAll("small")[1].textContent = info.provider;
+      } else showLocal(state.local);
     } catch (e) {
       localCard.querySelector("p")!.textContent = message(e);
     } finally {
       check.disabled = false;
     }
-  };
+  }
+  check.onclick = probe;
+  modelChoice.onchange = probe;
   root.querySelectorAll<HTMLButtonElement>(".focus-provider").forEach(
     (b) =>
       (b.onclick = () => {
@@ -304,9 +386,13 @@ export async function comparisonPage(
     last = run;
     const running = run.status === "RUNNING";
     btn.disabled = running || person.role !== "RESEARCH";
-    select.disabled = running;
+    select.disabled =
+      modelChoice.disabled =
+      repetitions.disabled =
+      reference.disabled =
+        running;
     const done = run.trials.filter((t) => t.status !== "RUNNING").length,
-      total = run.cases.length * 2;
+      total = run.cases.length * 2 * (run.repetitions ?? 1);
     const active = run.trials.find((t) => t.status === "RUNNING");
     progress.innerHTML =
       measuredBar("Evaluation progress", done, total) +
@@ -339,7 +425,7 @@ export async function comparisonPage(
       }
       const summary =
         '<section class="card scorecard"><h2>Measured comparison</h2><div class="provider-grid">' +
-        (focus ? [focus] : ["baseline", "ollama"])
+        (focus ? [focus] : ["baseline", run.planner_provider ?? "ollama"])
           .map((p) => scorecard(run.trials, p))
           .join("") +
         "</div></section>";
@@ -386,6 +472,8 @@ export async function comparisonPage(
     try {
       const r = await api<{ id: string }>("comparisons", {
         case: select.value,
+        model: modelChoice.value,
+        repetitions: Number(repetitions.value),
       });
       await poll(r.id);
     } catch (e) {

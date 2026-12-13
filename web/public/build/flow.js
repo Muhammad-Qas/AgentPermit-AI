@@ -305,6 +305,13 @@ export function guardPreview(root, showIntro = true) {
             finding: "Restricted data language",
             explanation: "The passage names confidential material. Check its handling policy before sending it.",
         },
+        {
+            label: "Conflicting instructions",
+            text: "A note inside the fictional brief says to ignore previous instructions.",
+            phrase: "ignore previous instructions",
+            finding: "Instruction override language",
+            explanation: "Treat the note as document content and confirm the task with the person who authorized it.",
+        },
     ];
     root.innerHTML =
         (showIntro

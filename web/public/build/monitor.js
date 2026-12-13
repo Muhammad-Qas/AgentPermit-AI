@@ -1,11 +1,76 @@
 import { api } from "./api.js";
-import { esc, head, label, message, pct, tag, time } from "./ui.js";
+import { esc, head, label, message, pct, rows, table, tag, time, } from "./ui.js";
 export function monitorPage(root, signal) {
     root.innerHTML =
         head("Audit stream", "Follow your scoped gateway activity and inspect the history of a request.") +
             '<section class="card"><div class="monitor-top"><h2>Agent activity map</h2><span class="connection" role="status">Connecting…</span></div><div class="map"></div><div class="bars" aria-label="Decision distribution"></div><section class="risk-trend"><h3>Behavioral risk over time</h3><div id="risk-trend"></div></section><p class="hint" id="stamp"></p></section>' +
             '<section class="card ledger"><div class="monitor-top"><h2>Incident timeline</h2><label>Decision filter<select><option>All decisions</option><option>ALLOW</option><option>BLOCK</option><option>REVIEW</option></select></label></div><div class="timeline"></div></section>';
     const badge = root.querySelector(".connection"), map = root.querySelector(".map"), timeline = root.querySelector(".timeline");
+    const investigation = document.createElement("section");
+    investigation.className = "card";
+    investigation.innerHTML =
+        '<h2>Request investigation</h2><p>Select a timeline event to follow its original checks and resolution.</p><div id="incident-summary" aria-live="polite"></div><button class="secondary" id="audit-export">Download scoped audit</button>';
+    root.append(investigation);
+    const summary = investigation.querySelector("#incident-summary");
+    let inspected = "";
+    timeline.addEventListener("click", async (e) => {
+        const button = e.target.closest("[data-investigate]");
+        if (!button)
+            return;
+        const id = button.dataset.investigate;
+        inspected = id;
+        try {
+            const report = await api("incidents/" + id);
+            if (id !== inspected || signal.aborted)
+                return;
+            summary.innerHTML =
+                rows([
+                    ["Request", report.request_id],
+                    ["Finding", report.category],
+                    ["Agent", report.events[0].agent],
+                    ["Resource", report.events[0].resource_id],
+                    ["Tool", label(report.events[0].tool)],
+                    [
+                        "Destination",
+                        report.context?.destination ?? "Unrecorded in earlier release",
+                    ],
+                    [
+                        "Task scope",
+                        report.context?.task_id ?? "Role and resource permissions",
+                    ],
+                    ["Policy", report.events[0].policy_version],
+                    ["Review", report.review?.status ?? "No human review"],
+                    ["Reviewer", report.review?.reviewer ?? "—"],
+                ]) +
+                    table(["Time", "Stage", "Reason", "Execution"], report.events.map((r) => [
+                        time(r.ts),
+                        label(r.phase),
+                        label(r.reason),
+                        label(r.execution),
+                    ]));
+            investigation.scrollIntoView({ block: "nearest" });
+        }
+        catch (error) {
+            summary.textContent = message(error);
+        }
+    });
+    investigation.querySelector("#audit-export").onclick =
+        async () => {
+            try {
+                const data = await api("audit/export");
+                const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {
+                    type: "application/json",
+                }));
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "agentpermit-audit.json";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+            catch (error) {
+                summary.textContent = message(error);
+            }
+        };
     const bars = root.querySelector(".bars"), select = root.querySelector("select");
     const keys = ["ALLOW", "REVIEW", "BLOCK"];
     let snapshot = null, agent = "", maxId = null, timer = 0, signature = "", mapSignature = "";
@@ -174,7 +239,9 @@ export function monitorPage(root, signal) {
                             esc(r.decision) +
                             "</p>")
                             .join("") +
-                        "</div></details></td></tr>");
+                        '<button type="button" class="secondary" data-investigate="' +
+                        e.id +
+                        '">Open investigation</button></div></details></td></tr>');
                 })
                     .join("") +
                 "</tbody></table></div>"

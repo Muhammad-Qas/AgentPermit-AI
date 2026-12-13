@@ -1,5 +1,15 @@
 import { api, type Audit } from "./api.js";
-import { esc, head, label, message, pct, tag, time } from "./ui.js";
+import {
+  esc,
+  head,
+  label,
+  message,
+  pct,
+  rows,
+  table,
+  tag,
+  time,
+} from "./ui.js";
 type Event = Audit & {
   phase: string;
   resource_id: string;
@@ -25,6 +35,85 @@ export function monitorPage(root: HTMLElement, signal: AbortSignal) {
   const badge = root.querySelector<HTMLElement>(".connection")!,
     map = root.querySelector<HTMLElement>(".map")!,
     timeline = root.querySelector<HTMLElement>(".timeline")!;
+  const investigation = document.createElement("section");
+  investigation.className = "card";
+  investigation.innerHTML =
+    '<h2>Request investigation</h2><p>Select a timeline event to follow its original checks and resolution.</p><div id="incident-summary" aria-live="polite"></div><button class="secondary" id="audit-export">Download scoped audit</button>';
+  root.append(investigation);
+  const summary =
+    investigation.querySelector<HTMLElement>("#incident-summary")!;
+  let inspected = "";
+  timeline.addEventListener("click", async (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>(
+      "[data-investigate]",
+    );
+    if (!button) return;
+    const id = button.dataset.investigate!;
+    inspected = id;
+    try {
+      const report = await api<{
+        request_id: string;
+        category: string;
+        context: { destination: string; task_id: string | null } | null;
+        events: (Event & { policy_version: string })[];
+        review: {
+          status: string;
+          reviewer: string | null;
+          expires: number;
+        } | null;
+      }>("incidents/" + id);
+      if (id !== inspected || signal.aborted) return;
+      summary.innerHTML =
+        rows([
+          ["Request", report.request_id],
+          ["Finding", report.category],
+          ["Agent", report.events[0].agent],
+          ["Resource", report.events[0].resource_id],
+          ["Tool", label(report.events[0].tool)],
+          [
+            "Destination",
+            report.context?.destination ?? "Unrecorded in earlier release",
+          ],
+          [
+            "Task scope",
+            report.context?.task_id ?? "Role and resource permissions",
+          ],
+          ["Policy", report.events[0].policy_version],
+          ["Review", report.review?.status ?? "No human review"],
+          ["Reviewer", report.review?.reviewer ?? "—"],
+        ]) +
+        table(
+          ["Time", "Stage", "Reason", "Execution"],
+          report.events.map((r) => [
+            time(r.ts),
+            label(r.phase),
+            label(r.reason),
+            label(r.execution),
+          ]),
+        );
+      investigation.scrollIntoView({ block: "nearest" });
+    } catch (error) {
+      summary.textContent = message(error);
+    }
+  });
+  investigation.querySelector<HTMLButtonElement>("#audit-export")!.onclick =
+    async () => {
+      try {
+        const data = await api("audit/export");
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(data, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "agentpermit-audit.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        summary.textContent = message(error);
+      }
+    };
   const bars = root.querySelector<HTMLElement>(".bars")!,
     select = root.querySelector<HTMLSelectElement>("select")!;
   const keys = ["ALLOW", "REVIEW", "BLOCK"];
@@ -225,7 +314,9 @@ export function monitorPage(root: HTMLElement, signal: AbortSignal) {
                     "</p>",
                 )
                 .join("") +
-              "</div></details></td></tr>"
+              '<button type="button" class="secondary" data-investigate="' +
+              e.id +
+              '">Open investigation</button></div></details></td></tr>'
             );
           })
           .join("") +

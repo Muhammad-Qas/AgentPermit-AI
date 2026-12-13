@@ -665,7 +665,9 @@ body #journey {
 @media (min-width: 931px) {
   .layout #nav {
     background: linear-gradient(165deg, #175c9b, #2679b6 75%, #448fbf);
-    align-self: stretch;
+    align-self: flex-start;
+    block-size: 100svh;
+    overflow-y: auto;
   }
   .layout #nav .nav-title,
   .layout #nav a {

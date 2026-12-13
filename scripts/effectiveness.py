@@ -1,5 +1,6 @@
 """Paired, labeled fictional sessions. No online path selects the policy-only control."""
 
+import argparse
 import hashlib
 import json
 import math
@@ -125,7 +126,9 @@ def experiment():
 
 
 if __name__ == "__main__":
-    out = ROOT / "docs/evidence/engineering/effectiveness.json"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "instance/effectiveness.json")
+    out = parser.parse_args().output
     out.parent.mkdir(parents=True, exist_ok=True)
     result = experiment()
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")

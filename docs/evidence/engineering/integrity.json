@@ -1,0 +1,14 @@
+{
+  "algorithm": "SHA-256",
+  "matching_entry_digests": {
+    "artifacts/metadata.json": "89b0cf09e1df70d184140830b1826c3fe29fe0c324d60d8920dd4d708b873071",
+    "artifacts/metrics.json": "f4b02b7ac86552012a2e7c5e9d597431144a7be1131276338177d795483dad33",
+    "artifacts/risk_model.joblib": "687c9b9643b129c23cbb1559d680c345d8af996bb23968d057ea500a09f51d6a",
+    "artifacts/synthetic_features.csv": "ecacf013fc0c60011c9606138871bcba04c406e93c435e50b23f6af0a596b40a",
+    "web/public/team/ajwaad.jpg": "796c2e553502ec54f0726c32ee5a61a30ae5cf7a7566551135e1f9cb8ba1829e"
+  },
+  "effectiveness_reproduction_matching_outcomes": 198,
+  "effectiveness_reproduction_excluded_fields": [
+    "ms"
+  ]
+}

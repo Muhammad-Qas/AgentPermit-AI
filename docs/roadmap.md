@@ -18,4 +18,8 @@ The full-width Explore experience, Mission Control, scoped workspace and interac
 
 ## Creative acceptance and the next milestone
 
-The review build includes the illustrated gateway, isolated visitor missions, five-member showcase and About route, twin technology/provider marquees, operator workspace, measured classifier charts, Model Arena and browser protection. Review the captures and recordings with the project owner and two first-time visitors. A physical-device and screen-reader walkthrough, free public deployment design and the subsequent advanced AI/security milestone (Prompt B) remain open. [Release evidence](creative-recovery.md)
+The creative release includes the illustrated gateway, isolated visitor missions, five-member showcase and About route, twin technology/provider marquees, operator workspace, measured classifier charts, Model Arena and browser protection. Its follow-up work included a physical-device and screen-reader walkthrough, public deployment design and the advanced AI/security milestone. The engineering release below records progress against those items. [Creative release evidence](creative-recovery.md)
+
+## Advanced engineering
+
+The local workbench now includes temporary service grants, suspension and revocation, request investigation, a Python client, bounded repeated Arena trials and a policy/ML comparison. The public-demo entry point has a separate, disposable store and a route allowlist. Exhibition preparation includes reviewing failed planner trials, arranging consented manual ChatGPT/Claude integration checks, a second-device install and an accessibility walkthrough. Hosted mission verification requires a separately authorized provider account and budget. The supplied Prompt B references E and F without defining their acceptance criteria. Track the remaining deployment and exhibition gates until those briefs arrive.

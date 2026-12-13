@@ -1,4 +1,6 @@
 import { modelPage } from "./evidence.js";
+import { governancePage } from "./governance.js";
+import { laboratoryPage } from "./laboratory.js";
 import { comparisonPage } from "./comparison.js";
 import { monitorPage } from "./monitor.js";
 import { api, setToken, type Person } from "./api.js";
@@ -11,6 +13,8 @@ const links = [
   ["reviews", "Approvals", "M3 6h14v12H3z M6 11l3 3 5-6"],
   ["audit", "Audit stream", "M2 11h4l2-6 4 12 2-7h5"],
   ["policy", "Access policy", "M10 2l7 3v5c0 4-4 7-7 9-3-2-7-5-7-9V5z"],
+  ["governance", "Agent governance", "M3 5h14v10H3z M6 8h3m2 0h3M6 12h8"],
+  ["laboratory", "Effectiveness lab", "M6 3h8m-6 0v6l-5 8h14l-5-8V3"],
   ["model", "Model evidence", "M3 17V4m0 13h15 M6 13l3-4 3 2 5-7"],
   ["arena", "Evaluation arena", "M2 4h7v12H2z M12 4h7v12h-7z"],
   ["guard", "Browser Guard", "M2 3h16v14H2z M2 7h16"],
@@ -102,9 +106,11 @@ async function render() {
     return;
   }
   const visible = links.filter(([id]) =>
-    id === "reviews"
-      ? person?.role === "REVIEWER"
-      : id !== "missions" || person?.role !== "REVIEWER",
+    id === "governance"
+      ? person?.role !== "GUEST" && !person?.agent.startsWith("svc-")
+      : id === "reviews"
+        ? person?.role === "REVIEWER"
+        : id !== "missions" || person?.role !== "REVIEWER",
   );
   const page =
     visible.find(([id]) => id === location.hash.slice(1)) ?? visible[0];
@@ -184,6 +190,12 @@ async function render() {
         break;
       case "model":
         await modelPage(root);
+        break;
+      case "governance":
+        await governancePage(root, person);
+        break;
+      case "laboratory":
+        await laboratoryPage(root);
         break;
       case "arena":
         await comparisonPage(root, person, view.signal);

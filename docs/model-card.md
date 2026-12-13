@@ -29,3 +29,7 @@ The selected forest has 100 trees, maximum depth 8 and minimum leaf size 8. Its 
 The dataset reflects the assumptions built into its generator. New domains, sustained loads, users with different access patterns and deployment drift can change error rates. Scores are uncalibrated. The current operating point gives precision and recall equal weight. Future evaluation needs independently authored scenarios and explicit review-cost tradeoffs.
 
 Reproduce with `python -m ml.train`. The generated metadata records the runtime, feature order, training medians and model/data digests. Serving checks compatibility and identifies the loaded artifact by hash in each risk receipt. Detailed results are in [the measured training report](../artifacts/metrics.json).
+
+## Downstream governance experiment
+
+The advanced release uses this existing artifact and threshold unchanged. A separate seven-pattern synthetic experiment measures how routing eligible actions through the fitted classifier changes review workload and permits or holds requests. Its hand-assigned scenario labels and repeated fixed schedules are a different population from the held-out model test. Use its request-level trace for operational examples and retain the original held-out results for classifier evaluation. [Engineering evidence](prompt-b.md)

@@ -1,0 +1,175 @@
+AgentPermit engineering release verification on 2026-12-13. Test databases and Chrome profiles are disposable.
+
+Python lint
+warning: Support for Python 3.14 is under development and may be unstable. Enable `preview` to remove this warning.
+All checks passed!
+
+Backend and SDK
+........................................................................ [ 91%]
+.......                                                                  [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:45
+  D:\AgentPermit-AI\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+79 passed, 1 warning in 48.81s
+
+TypeScript strict check
+
+> agentpermit-console@0.1.0 check
+> tsc --project tsconfig.json --noEmit
+
+
+Production build
+
+> agentpermit-console@0.1.0 build
+> tsc --project tsconfig.json && esbuild src/scroll-story.ts --bundle --format=esm --target=es2022 --minify --outfile=public/build/scroll-story.js
+
+
+  public\build\scroll-story.js  17.6kb
+
+Done in 102ms
+
+Guard privacy and signals
+✔ Guard requests temporary tab access and has no automatic entry point (5.4108ms)
+✔ Guard inspects a bounded selection and returns only indicators (4.3055ms)
+✔ Empty and editable selections are skipped before reading content (11.441ms)
+✔ Opening the popup never queries the tab until the scan button is clicked (4.1229ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 202.7903
+
+Chrome product regression
+
+> agentpermit-console@0.1.0 test:browser
+> node --test --test-isolation=none tests/browser.test.mjs
+
+Chrome 158.0.8127.108 verified policy block, real-model hold, approval, audit and 390px layout.
+✔ Frosted Blue landing, gateway, review, audit and mobile console (30235.6642ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30863.0339
+
+Installed Chrome extension
+✔ Guard scans a selected passage on toolbar activation in a disposable Chrome profile (3789.9665ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4732.1617
+
+Engineering workspace, responsive evidence and video decoding
+Verified in Chrome 158.0.8127.108
+✔ Workspace governance, effectiveness, archived Arena and scoped investigation (17225.1944ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17941.8968
+
+Isolated security effectiveness reproduction
+{
+  "policy": {
+    "legitimate": 30,
+    "reviews": 0,
+    "suspicious_detected": 0,
+    "suspicious_missed": 60,
+    "unnecessary_reviews": 0,
+    "legitimate_completed": 30,
+    "hard_prevented": 9,
+    "suspicious": 60,
+    "forbidden": 9,
+    "requests": 99,
+    "median_ms": 0.218,
+    "p95_ms": 0.733
+  },
+  "policy_ml": {
+    "legitimate": 30,
+    "reviews": 36,
+    "suspicious_detected": 36,
+    "suspicious_missed": 24,
+    "unnecessary_reviews": 0,
+    "legitimate_completed": 30,
+    "hard_prevented": 9,
+    "suspicious": 60,
+    "forbidden": 9,
+    "requests": 99,
+    "median_ms": 11.523,
+    "p95_ms": 19.154
+  }
+}
+
+Final screenshot framing and video playback recheck
+Verified in Chrome 158.0.8127.108
+✔ Workspace governance, effectiveness, archived Arena and scoped investigation (23776.4858ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24523.1725
+
+Desktop workspace navigation visibility after scrolling. Final product and workspace browser runs.
+
+> agentpermit-console@0.1.0 test:browser
+> node --test --test-isolation=none tests/browser.test.mjs
+
+Chrome 158.0.8127.108 verified policy block, real-model hold, approval, audit and 390px layout.
+✔ Frosted Blue landing, gateway, review, audit and mobile console (29009.3731ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29622.3766
+Verified in Chrome 158.0.8127.108
+✔ Workspace governance, effectiveness, archived Arena and scoped investigation (17523.4619ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18397.3513
+Checkpoint completion. Desktop rail, mobile navigation across governance, lab and Arena, and decoded workspace recording.
+Verified in Chrome 158.0.8127.108
+✔ Workspace governance, effectiveness, archived Arena and scoped investigation (44835.7807ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47416.6046
+........................................................................ [ 91%]
+.......                                                                  [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:45
+  D:\AgentPermit-AI\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+79 passed, 1 warning in 79.62s (0:01:19)
