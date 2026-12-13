@@ -3,84 +3,102 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Security command center · AgentPermit Guard</title>
     <link rel="stylesheet" href="guard.css" />
+    <title>Security center · AgentPermit Guard</title>
     <script defer src="command.js"></script>
   </head>
   <body class="command">
-    <header><span aria-hidden="true">✓</span> AgentPermit Guard</header>
+    <header>
+      <div class="brand">
+        <span class="mark"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12 2 20 5v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z M9 11l2 2 4-5"
+            /></svg></span
+        ><span><b>AgentPermit</b><small>GUARD 2.0</small></span>
+      </div>
+      <a
+        href="http://127.0.0.1:8000/console#guard"
+        target="_blank"
+        rel="noreferrer"
+        >Open workspace ↗</a
+      >
+    </header>
     <main>
       <h1>Security command center</h1>
-      <p>
-        Follow real actions submitted by integrated agents. Your gateway checks
-        permissions, assesses unusual behavior and records each outcome.
-      </p>
-      <form id="pair">
-        <label
-          >Workspace connection code
-          <input
-            id="code"
-            required
-            type="password"
-            autocomplete="off"
-            maxlength="64" /></label
-        ><button>Connect to gateway</button>
-      </form>
-      <p id="state" role="status">
-        Disconnected. Open Browser Guard in the signed-in local workspace to
-        create a read-only code.
-      </p>
-      <button id="disconnect" hidden>Disconnect</button>
-      <nav>
-        <a
-          href="http://127.0.0.1:8000/console#guard"
-          target="_blank"
-          rel="noreferrer"
-          >Pair Guard</a
-        >
-        ·
-        <a
-          href="http://127.0.0.1:8000/console#reviews"
-          target="_blank"
-          rel="noreferrer"
-          >Review held actions</a
-        >
-        ·
-        <a
-          href="http://127.0.0.1:8000/console#governance"
-          target="_blank"
-          rel="noreferrer"
-          >Manage agent access</a
-        >
-      </nav>
-      <p>
-        Reviews and permission changes require the appropriate workspace
-        account. This connection can only read activity.
-      </p>
-      <h2>Gateway activity</h2>
-      <div
-        class="totals"
-        id="totals"
-        aria-label="Decisions in recent visible events"
-      ></div>
-      <label
-        >Decision
-        <select id="filter">
-          <option>All</option>
-          <option>ALLOW</option>
-          <option>REVIEW</option>
-          <option>BLOCK</option>
-        </select></label
-      >
-      <div id="events">Connect to view events.</div>
+      <p>Track what your agents requested and what the gateway executed.</p>
+      <section class="session">
+        <div>
+          <h2>Gateway connection</h2>
+          <p id="state" role="status">
+            Disconnected. Pair from Browser Guard in your local workspace.
+          </p>
+          <p id="duration"></p>
+        </div>
+        <button id="disconnect" hidden>Disconnect</button>
+        <form id="pair">
+          <label
+            >Workspace connection code<input
+              id="code"
+              required
+              type="password"
+              autocomplete="off"
+              maxlength="64" /></label
+          ><button class="solid">Connect to gateway</button>
+        </form>
+      </section>
+      <section class="overview">
+        <h2>Security at a glance</h2>
+        <p>
+          Allowed and blocked count the latest 40 visible audit events. In
+          review counts current pending requests.
+        </p>
+        <div id="totals" class="metrics"></div>
+      </section>
+      <section class="timeline">
+        <div class="section-title">
+          <h2>Activity timeline</h2>
+          <label
+            >Decision
+            <select id="filter">
+              <option>All</option>
+              <option>ALLOW</option>
+              <option>REVIEW</option>
+              <option>BLOCK</option>
+            </select></label
+          >
+        </div>
+        <div id="events">Connect to view events.</div>
+      </section>
       <details id="inventory" hidden>
         <summary>Agents and fictional resource access</summary>
         <div id="scope"></div>
       </details>
-      <small
-        >This view shows up to 40 recent authorized audit records. It cannot see
-        a chatbot’s private tools or conversations.</small
-      >
+      <nav>
+        <a
+          href="http://127.0.0.1:8000/console#reviews"
+          target="_blank"
+          rel="noreferrer"
+          >Review held actions ↗</a
+        ><a
+          href="http://127.0.0.1:8000/console#governance"
+          target="_blank"
+          rel="noreferrer"
+          >Manage agent access ↗</a
+        >
+      </nav>
+      <p class="note">
+        Privileged changes require an authorized workspace account. Native
+        chatbot connectors run outside the gateway.
+      </p>
     </main>
   </body>
 </html>

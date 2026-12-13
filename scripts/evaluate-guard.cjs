@@ -50,8 +50,8 @@ function evaluate(source, cases) {
   return {cases:cases.length,counts,precision:tp/(tp+fp),recall:tp/(tp+fn),categories,errors,
     median_ms:+timings.sort((a,b)=>a-b)[Math.floor(timings.length/2)].toFixed(4)};
 }
-const report={protocol:"guard-selection/1",baseline:"12ef26e",label:"An advisory warning is warranted on this synthetic passage.",
-  provenance:"Author-labeled fixtures; challenge passages were introduced after the detector implementation. No independent human labeling or population-level estimate.",
+const report={protocol:"guard-selection/f3-regression",detector:"2.0.3",baseline:"12ef26e",label:"An advisory warning is warranted on this synthetic passage.",
+  provenance:"Author-labeled historical fixtures. F.3 rules address known errors in this corpus. This is regression verification, not independent generalization evidence.",
   development:{baseline:evaluate(legacy,development),upgraded:evaluate(current,development)},
   challenge:{baseline:evaluate(legacy,challenge),upgraded:evaluate(current,challenge)}};
 process.stdout.write(JSON.stringify(report,null,2)+"\n");

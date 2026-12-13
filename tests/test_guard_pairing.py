@@ -13,7 +13,12 @@ def test_guard_capability_scope_and_lifetime(env):
     def pair():
         response = client.post("/api/guard/pair", headers=owner)
         assert response.status_code == 200
-        return {"Authorization": "Bearer " + response.json()["code"]}
+        code = {"Authorization": "Bearer " + response.json()["code"]}
+        assert client.get("/api/guard/activity", headers=code).status_code == 401
+        connected = client.post("/api/guard/connect", headers=code)
+        connected.raise_for_status()
+        assert client.post("/api/guard/connect", headers=code).status_code == 401
+        return {"Authorization": "Bearer " + connected.json()["token"]}
 
     first = pair()
     view = pair()
@@ -31,7 +36,7 @@ def test_guard_capability_scope_and_lifetime(env):
     assert all(e["agent"] == "atlas" and "content" not in e for e in events)
     with closing(connect(path)) as db:
         db.execute("UPDATE guard_sessions SET expires=?", (time.time()-1,))
-    assert client.get(feed, headers=view).status_code == 401
+    assert client.get(feed, headers=view).status_code == 410
     view = pair()
     client.post("/api/guard/disconnect", headers=owner)
     assert client.get(feed, headers=view).status_code == 401
@@ -49,7 +54,8 @@ def test_pairing_exposes_only_authorized_grant_metadata(env):
 
     def access(headers):
         code = client.post("/api/guard/pair", headers=headers).json()["code"]
-        view = {"Authorization": "Bearer " + code}
+        connected = client.post("/api/guard/connect", headers={"Authorization": "Bearer " + code})
+        view = {"Authorization": "Bearer " + connected.json()["token"]}
         assert client.post(base + "/status", headers=view, json={"status": "SUSPENDED"}).status_code == 401
         return client.get("/api/guard/activity", headers=view).json()["access"]
 

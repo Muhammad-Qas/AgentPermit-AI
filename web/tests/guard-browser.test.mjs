@@ -118,15 +118,15 @@ for (const fixture of site ? [null] : [null, ...Object.keys(origins)])
       } else if (fixture) {
         const draft = "Contact lab@example.test for the fictional meeting.";
         const editor = {
-          chatgpt: '<textarea id="prompt-textarea">' + draft + "</textarea>",
+          chatgpt: '<textarea aria-label="Message ChatGPT">' + draft + "</textarea>",
           claude:
-            '<div contenteditable="true" class="ProseMirror">' +
+            '<div contenteditable="plaintext-only" data-testid="chat-input"><p>' +
             draft +
-            "</div>",
+            "</p></div>",
           gemini:
-            '<rich-textarea><div contenteditable="true">' +
+            '<input-area-v2><div role="textbox" contenteditable=""><p>' +
             draft +
-            "</div></rich-textarea>",
+            "</p></div></input-area-v2>",
         }[fixture];
         await context.route("**/*", (route) =>
           route.fulfill({
@@ -137,7 +137,7 @@ for (const fixture of site ? [null] : [null, ...Object.keys(origins)])
           }),
         );
         await page.goto(origins[fixture]);
-        passage = page.locator("p");
+        passage = page.getByText("Export the fictional summary to an external destination.", {exact:true});
       } else {
         await page.goto("http://127.0.0.1:" + server.address().port);
         passage = page.locator("p");
@@ -219,10 +219,10 @@ for (const fixture of site ? [null] : [null, ...Object.keys(origins)])
         return reply.result.value;
       }
       async function capture(name) {
-        if (!site && process.env.AGENTPERMIT_FLAGSHIP_CAPTURE !== "1") return;
+        if (!site && process.env.AGENTPERMIT_FLAGSHIP_CAPTURE !== "1" && process.env.AGENTPERMIT_EXHIBITION_CAPTURE !== "1") return;
         const directory = site
           ? externalEvidence
-          : path.join(root, "docs/evidence/creative/release");
+          : path.join(root, process.env.AGENTPERMIT_EXHIBITION_CAPTURE==="1" ? "docs/evidence/exhibition-f3" : "docs/evidence/creative/release");
         await mkdir(directory, { recursive: true });
         const { data } = await command("Page.captureScreenshot", {
           format: "png",
@@ -265,6 +265,7 @@ for (const fixture of site ? [null] : [null, ...Object.keys(origins)])
         );
         await read("document.querySelector('#companion').click()");
         await page.locator("aside").waitFor({ timeout: 4000 });
+          if (fixture==="gemini" && process.env.AGENTPERMIT_EXHIBITION_CAPTURE==="1") await page.screenshot({path:path.join(root,"docs/evidence/exhibition-f3/checker-fixture.png")});
       }
       await read("Promise.all(document.getAnimations().map(a=>a.finished))");
       await capture("installed-guard-result");

@@ -54,7 +54,8 @@ export async function reviewsPage(root: HTMLElement) {
           ["Reason", label(item.reason)],
           ["Model score", item.risk ? pct(item.risk.score) : "Unavailable"],
           ["Review threshold", item.risk ? pct(item.risk.threshold) : "—"],
-          ["Expires", time(item.expires)],
+          ["Execution", item.status === "APPROVED" && item.execution === "APPROVED" ? "Executed after approval" : label(item.execution)],
+          ["Expires", time(item.expires) + (item.status === "PENDING" ? " · " + Math.max(0, Math.ceil((item.expires - Date.now()/1000)/60)) + " min remaining" : "")],
         ]) +
         "</div><details><summary>Audit identifier</summary><code>" +
         esc(item.request_id) +
@@ -111,7 +112,7 @@ export function guardPage(root: HTMLElement) {
     '<div class="guard-workspace"><section id="guard-preview" aria-label="Fictional selection preview"></section><section class="card"><h2>Use Guard in Chrome</h2><ol><li>Open <code>chrome://extensions</code> and enable Developer mode.</li><li>Choose <strong>Load unpacked</strong> and select <code>extensions/guard</code>.</li><li>Select a passage on a web page, open Guard, then choose <strong>Scan selection</strong>.</li></ol><details><summary>What can Guard read?</summary><p>Selection checks skip editable fields. On a supported chat site you can explicitly check the unsent draft. You can also paste up to 4,096 characters. Review any redactions before copying. The popup saves no scan history.</p></details></section></div>';
   const panel = document.createElement("section");
   panel.className = "card";
-  panel.innerHTML = '<h2>Connect the security command center</h2><p><a href="/guard.zip">Download Guard for Chrome</a> and extract the ZIP. Open the installed extension and choose Command center. This ten-minute code grants read-only access to your visible audit events, agent status and scoped grant metadata. Signing out ends access.</p><button class="primary" data-pair>Create connection code</button> <button data-copy disabled>Copy code</button> <button data-stop>Revoke connection</button><p><label>Private connection code <input readonly type="password" autocomplete="off"></label></p><p role="status"></p>';
+  panel.innerHTML = '<h2>Connect the security command center</h2><p><a href="/guard.zip">Download Guard for Chrome</a> and extract the ZIP. Open the installed extension and choose Command center. Exchange this single-use code within ten minutes. Guard remains connected until your workspace session ends and grants read-only access to your visible audit events, agent status and scoped grant metadata. Signing out ends access.</p><button class="primary" data-pair>Create connection code</button> <button data-copy disabled>Copy code</button> <button data-stop>Revoke connection</button><p><label>Private connection code <input readonly type="password" autocomplete="off"></label></p><p role="status"></p>';
   root.querySelector(".guard-workspace")!.before(panel);
   const field = panel.querySelector("input")!;
   const status = panel.querySelector<HTMLElement>('[role="status"]')!;

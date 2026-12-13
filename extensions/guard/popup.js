@@ -40,5 +40,6 @@ scan.addEventListener("click", async () => {
       "This tab cannot be inspected. Try a regular web page.";
   } finally {
     scan.disabled = false;
+    result.scrollIntoView?.({block:"nearest"});
   }
 });

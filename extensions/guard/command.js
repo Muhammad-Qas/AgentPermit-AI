@@ -34,6 +34,7 @@ function render() {
       info = document.createElement("p");
     row.dataset.id = String(event.id);
     row.open = expanded.has(row.dataset.id);
+    row.dataset.decision = event.decision;
     title.textContent =
       event.decision +
       " · " +
@@ -75,8 +76,9 @@ function stop(message) {
   pending?.abort();
   key = "";
   records = [];
+  el("duration").textContent = "";
   el("pair").hidden = false;
-  el("totals").replaceChildren();
+  el("totals").textContent = "Activity counts unavailable.";
   el("scope").replaceChildren();
   el("inventory").hidden = true;
   render();
@@ -93,10 +95,17 @@ function showSnapshot(data) {
     const card = document.createElement("div"),
       count = document.createElement("strong");
     count.textContent = String(
-      records.filter((event) => event.decision === decision).length,
+      decision === "REVIEW"
+        ? data.pending_reviews
+        : records.filter((event) => event.decision === decision).length,
     );
     card.dataset.decision = decision;
-    card.append(count, document.createTextNode(decision));
+    card.append(
+      count,
+      document.createTextNode(
+        { ALLOW: "Allowed", REVIEW: "In review", BLOCK: "Blocked" }[decision],
+      ),
+    );
     return card;
   });
   el("totals").replaceChildren(...cards);
@@ -149,15 +158,25 @@ async function poll() {
       signal: AbortSignal.any([pending.signal, AbortSignal.timeout(5000)]),
     });
     if (current !== generation) return;
+    if (r.status === 410)
+      return stop("Guard session expired. Create a new pairing code.");
     if (r.status === 401 || r.status === 403)
       return stop(
-        "Connection expired or unavailable for this profile. Pair again in the local workspace.",
+        (await r.json()).detail || "Workspace authorization ended. Pair again.",
       );
-    if (!r.ok) throw Error();
+    if (!r.ok) throw Error("gateway");
     const data = await r.json();
     if (current !== generation) return;
     el("pair").hidden = true;
     showSnapshot(data);
+    const minutes = Math.max(
+      0,
+      Math.ceil((data.expires - Date.now() / 1000) / 60),
+    );
+    el("duration").textContent =
+      minutes <= 3
+        ? "Session expires soon · " + minutes + " min remaining"
+        : "Read-only session · " + minutes + " min remaining";
     el("state").textContent =
       "Connected · " +
       data.role +
@@ -168,15 +187,18 @@ async function poll() {
       data.pending_reviews +
       " · checked " +
       new Date().toLocaleTimeString();
-  } catch {
+  } catch (error) {
     if (current !== generation) return;
+    el("duration").textContent = "";
     records = [];
     el("scope").replaceChildren();
     el("inventory").hidden = true;
-    el("totals").replaceChildren();
+    el("totals").textContent = "Activity counts unavailable.";
     render();
     el("state").textContent =
-      "Gateway offline or unreachable. Retrying while this view is open.";
+      error.message === "gateway"
+        ? "Gateway responded but activity is unavailable. Retrying."
+        : "Network connection to the local gateway failed. Retrying.";
   }
   if (current === generation)
     timer = setTimeout(poll, document.hidden ? 15000 : 3500);
@@ -195,17 +217,74 @@ el("pair").onsubmit = async (e) => {
     });
     if (current !== generation) return;
     if (!granted) return stop("Local gateway access was declined.");
-    key = code;
+    const response = await fetch(origin + "/api/guard/connect", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + code },
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    const body = await response.json();
+    if (current !== generation) return;
+    if (!response.ok) return stop(body.detail || "Pairing failed.");
+    key = body.token;
     el("disconnect").hidden = false;
     void poll();
   } catch {
     if (current === generation)
-      stop("Local gateway permission is unavailable.");
+      stop(
+        "Gateway connection failed. Check local site permission and start the launcher.",
+      );
   }
 };
+el("totals").textContent = "Activity counts unavailable.";
 el("filter").onchange = render;
 el("disconnect").onclick = () =>
   stop(
     "Disconnected. Revoke the code in the workspace to invalidate it everywhere.",
   );
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (
+    sender.id !== chrome.runtime.id ||
+    sender.url !== chrome.runtime.getURL("popup.html")
+  )
+    return;
+  if (msg.type === "focus-connection") {
+    (key ? el("disconnect") : el("code")).focus();
+    return;
+  }
+  if (msg.type !== "guard-counts") return;
+  if (!key) {
+    reply({ message: "Gateway disconnected" });
+    return;
+  }
+  const current = generation;
+  fetch(origin + "/api/guard/activity", {
+    headers: { Authorization: "Bearer " + key },
+    credentials: "omit",
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  })
+    .then(async (r) => {
+      if (!r.ok || generation !== current)
+        return {
+          message:
+            r.status === 410 ? "Session expired" : "Connection unavailable",
+        };
+      const data = await r.json();
+      if (generation !== current) return { message: "Gateway disconnected" };
+      return {
+        message: "Gateway connected",
+        counts: [
+          data.events.filter((e) => e.decision === "ALLOW").length,
+          data.pending_reviews,
+          data.events.filter((e) => e.decision === "BLOCK").length,
+        ],
+      };
+    })
+    .then(reply, () => reply({ message: "Gateway unreachable" }));
+  return true;
+});
 window.addEventListener("pagehide", () => stop("Disconnected."));

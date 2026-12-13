@@ -114,3 +114,7 @@ The local branch `exhibition/guard-2` began at 12ef26e. Checkpoints 9322285, 185
 Final verification covered 87 backend and SDK cases, seven Guard unit checks and eight Chrome workflows. The Chrome checks include the ZIP-installed command center, explicit provider-shaped composer fixtures, mobile workspace navigation and the restricted public profile. TypeScript, the frontend production build and Ruff passed. The backend suite emitted one upstream Starlette TestClient deprecation warning. The four frozen research inputs and Ajwaad’s portrait matched the recorded SHA-256 digests. The one-click launcher delivered the full training report and a byte-identical ZIP and reused the first process on the second invocation.
 
 The full handoff contains the measured detector comparison, lab and Arena results, command-center screenshots, recording, local startup commands, continuation steps and remaining signed-in provider verification. [Exhibition handoff](guard-exhibition.md)
+
+## Final exhibition release · December 14, 2026
+
+Local tag exhibition-final-2.0.3 closes F.3. The original exhibition database is active. The private signed-in ChatGPT draft test remains a documented limitation. Use the [release handoff and verification record](exhibition-final.md).

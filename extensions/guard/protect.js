@@ -2,6 +2,9 @@ const get = (id) => document.getElementById(id);
 function preview(text) {
   get("safe").hidden = !text;
   get("preview").value = text;
+  get("source").textContent = text
+    .replaceAll("[REDACTED]", "••••")
+    .slice(0, 240);
 }
 document.addEventListener("guard-preview", (event) => preview(event.detail));
 function show(report) {
@@ -15,7 +18,9 @@ function show(report) {
     };
     get("result").textContent =
       reasons[report?.status] ||
-      "No supported visible composer found. Use paste to inspect a passage.";
+      (report?.cause === "ambiguous"
+        ? "More than one visible draft editor was found. Paste only the draft you want to check."
+        : "Open the chat composer and try again, or paste the draft here. No conversation text was read.");
     return;
   }
   get("result").textContent =
@@ -25,6 +30,7 @@ function show(report) {
     " characters checked). " +
     report.advice;
   preview(report.redacted);
+  get("result").scrollIntoView?.({ block: "nearest" });
 }
 get("manual").onclick = () => {
   const text = get("paste").value;

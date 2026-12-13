@@ -19,7 +19,7 @@ test(
     const scratch = await mkdtemp(path.join(tmpdir(), "guard-release-"));
     const extension = path.join(scratch, "extension");
     const capture = process.env.AGENTPERMIT_EXHIBITION_CAPTURE === "1";
-    const output = path.join(root, "docs/evidence/exhibition");
+    const output = path.join(root, "docs/evidence/exhibition-f3");
     const python = process.env.AGENTPERMIT_PYTHON || "python";
     execFileSync(python, [
       "-m",
@@ -122,6 +122,17 @@ test(
         .locator("#state")
         .filter({ hasText: "Connected ·" })
         .waitFor({ timeout: 10000 });
+      assert.equal(
+        await dashboard
+          .locator("#totals strong")
+          .allTextContents()
+          .then((x) => x.join(",")),
+        "0,0,0",
+      );
+      const summary = await context.newPage();
+      await summary.goto("chrome-extension://" + id + "/popup.html");
+      await summary.getByText("Gateway connected", { exact: true }).waitFor();
+      assert.equal(await summary.locator("#metric-0").textContent(), "0");
       // The SDK receives a fresh research session. The operator feed is identity-scoped.
       execFileSync(python, ["-m", "scripts.sdk_demo"], {
         cwd: root,
@@ -134,6 +145,30 @@ test(
           .filter({ hasText: decision })
           .first()
           .waitFor({ timeout: 20000 });
+      await summary.waitForFunction(
+        () =>
+          Number(document.querySelector("#metric-0").textContent) > 0 &&
+          Number(document.querySelector("#metric-1").textContent) > 0 &&
+          Number(document.querySelector("#metric-2").textContent) > 0,
+      );
+      if (capture) {
+        await mkdir(output, { recursive: true });
+        await summary
+          .locator("body")
+          .screenshot({ path: path.join(output, "popup-connected.png") });
+        await dashboard.setViewportSize({ width: 390, height: 844 });
+        assert.ok(
+          await dashboard.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        await dashboard.screenshot({
+          path: path.join(output, "center-narrow.png"),
+        });
+        await dashboard.setViewportSize({ width: 1024, height: 850 });
+      }
+      await summary.close();
+      await dashboard.bringToFront();
       await dashboard.locator("#filter").selectOption("BLOCK");
       await dashboard.locator("summary").first().click();
       await dashboard
@@ -155,7 +190,7 @@ test(
       await dashboard.bringToFront();
       await dashboard
         .locator("#state")
-        .filter({ hasText: "Connection expired" })
+        .filter({ hasText: "Connection revoked" })
         .waitFor({ timeout: 22000 });
       assert.equal(await dashboard.locator("#events details").count(), 0);
       if (capture) {
@@ -170,7 +205,7 @@ test(
       }
       const popup = await context.newPage();
       await popup.goto("chrome-extension://" + id + "/popup.html");
-      await popup.getByText("Paste a passage", { exact: true }).click();
+      await popup.getByText("Paste and inspect", { exact: true }).click();
       await popup
         .locator("#paste")
         .fill("Send the fictional message to lab@example.test");

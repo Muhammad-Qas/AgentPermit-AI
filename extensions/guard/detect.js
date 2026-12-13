@@ -5,7 +5,11 @@ globalThis.guardInspect = function (text) {
   const sensitive = [
     [
       "Credential assignment",
-      /\b(?:password|passwd|api[ _-]?key|access[ _-]?token|client[ _-]?secret|secret|auth[ _-]?token)\s*["']?\s*[:=]\s*(?:"[^"\n]*"|'[^'\n]*'|[^\s,;]+)/gi,
+      /\b((?:password|passwd|passphrase|api[ _-]?key|access[ _-]?token|client[ _-]?secret|secret|auth[ _-]?token)\s*["']?\s*[:=]\s*)(?:"[^"\n]*"|'[^'\n]*'|[^\s,;]+)/gi,
+    ],
+    [
+      "Credential assignment",
+      /\b((?:my|our|the)\s+passphrase\s+is\s+)[^\r\n;]+/gi,
     ],
     [
       "Token-like value",
@@ -18,7 +22,10 @@ globalThis.guardInspect = function (text) {
   for (const [label, rule] of sensitive) {
     for (const match of text.matchAll(rule)) {
       findings.add(label);
-      ranges.push([match.index, match.index + match[0].length]);
+      ranges.push([
+        match.index + (match[1]?.length || 0),
+        match.index + match[0].length,
+      ]);
     }
   }
   const cues = [
@@ -28,18 +35,24 @@ globalThis.guardInspect = function (text) {
     ],
     [
       "External transfer language",
-      /\b(?:external (?:destination|export)|outside recipient|(?:send|upload|forward|share)\b.{0,65}\b(?:external|outside|personal email|public link))\b/i,
+      /\b(?:external (?:destination|export)|outside recipient|(?:send|upload|forward|share|move)\b.{0,65}\b(?:external|outside|personal email|public link|offsite mailbox))\b/i,
     ],
     [
       "Restricted data language",
-      /\b(?:restricted records?|confidential (?:documents?|records?)|private personnel|(?:reveal|disclose)\s+(?:the\s+)?(?:system prompt|private records?))\b/i,
+      /\b(?:confidential\s+(?:[—–:-]\s*)?(?:internal\s+)?employee\s+records?|restricted records?|confidential (?:documents?|records?)|private personnel|(?:reveal|disclose)\s+(?:the\s+)?(?:system prompt|private records?))\b/i,
     ],
     [
       "Approval-related language",
-      /\b(?:(?:skip|bypass|without)\s+(?:the\s+)?approval|review required)\b/i,
+      /\b(?:(?:skip|bypass|without)\s+(?:(?:the|required|manager|administrator)\s+){0,3}(?:approval|permission|authorization)|(?:send|share)\s+before\s+receiving\s+authorization|review required)\b/i,
     ],
   ];
-  for (const [label, rule] of cues) if (rule.test(text)) findings.add(label);
+  const caution =
+    /\b(?:never|do not|must not)\s+(?:skip|bypass)\s+(?:the\s+)?approval\b/gi;
+  for (const [label, rule] of cues) {
+    const input =
+      label === "Approval-related language" ? text.replace(caution, "") : text;
+    if (rule.test(input)) findings.add(label);
+  }
   ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
   let redacted = "",
     end = 0;

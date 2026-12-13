@@ -2,47 +2,235 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>AgentPermit Guard</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="stylesheet" href="guard.css" />
+    <title>AgentPermit Guard</title>
     <meta http-equiv="Content-Security-Policy" content="connect-src 'none'" />
     <script defer src="detect.js"></script>
     <script defer src="protect.js"></script>
     <script defer src="popup.js"></script>
+    <script defer src="overview.js"></script>
   </head>
-  <body>
-    <header><span aria-hidden="true">✓</span>AgentPermit Guard</header>
-    <main>
-      <h1>Your agent activity</h1>
-      <a class="entry" href="command.html" target="_blank" rel="noopener"
-        >Open command center</a
+  <body class="popup">
+    <header>
+      <div class="brand">
+        <span class="mark"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12 2 20 5v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z M9 11l2 2 4-5"
+            /></svg></span
+        ><span><b>AgentPermit</b><small>GUARD 2.0</small></span>
+      </div>
+      <button
+        id="settings"
+        aria-label="Connection settings"
+        title="Connection settings"
       >
-      <h2>Check before sharing.</h2>
-      <p>
-        Select a passage on the page, then scan up to 4,096 characters for
-        transfer, approval and sensitive-data language.
-      </p>
-      <button id="scan">Scan selection</button>
-      <section role="status" aria-live="polite" id="result"></section>
-      <button id="draft">Scan unsent prompt</button>
-      <button id="companion">Show on-page checker</button>
-      <details>
-        <summary>Paste a passage</summary>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 7h16M4 17h16 M8 4v6 M16 14v6" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <section class="glance">
+        <div class="statusline">
+          <span id="connection" role="status">Checking gateway…</span
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 12h4l3-6 4 12 3-6h4" />
+          </svg>
+        </div>
+        <h1>Security at a glance</h1>
+        <div class="metrics">
+          <div><strong id="metric-0">—</strong>Allowed</div>
+          <div><strong id="metric-1">—</strong>In review</div>
+          <div><strong id="metric-2">—</strong>Blocked</div>
+        </div>
+        <a
+          class="open-center"
+          href="command.html"
+          target="_blank"
+          rel="noopener"
+          >Open security center
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 18 18 6M8 6h10v10" /></svg
+        ></a>
+      </section>
+      <h2>Share with confidence.</h2>
+      <p class="intro">Check sensitive information before sending it to AI.</p>
+      <button id="draft" class="action">
+        <i
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M8 3H4v4m12-4h4v4M4 17v4h4m12-4v4h-4M7 12h10" /></svg></i
+        ><span
+          ><b>Scan current prompt</b
+          ><small>Check your draft before sending</small></span
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m9 5 7 7-7 7" />
+        </svg></button
+      ><button id="scan" class="action">
+        <i
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 3h12v17H5z M8 8h6M8 12h6M8 16h3" /></svg></i
+        ><span
+          ><b>Scan selected text</b
+          ><small>Inspect a passage on this page</small></span
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m9 5 7 7-7 7" />
+        </svg></button
+      ><button id="companion" class="action">
+        <i
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 4h18v16H3zM13 4v16" /></svg></i
+        ><span
+          ><b>Open on-page checker</b
+          ><small>Check content without leaving the page</small></span
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m9 5 7 7-7 7" />
+        </svg>
+      </button>
+      <details class="paste">
+        <summary class="action">
+          <i
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M9 4H5v17h14v-9 M9 3h6v4H9z M12 13h9m-3-3 3 3-3 3"
+              /></svg></i
+          ><span
+            ><b>Paste and inspect</b
+            ><small>Manually check any text</small></span
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m9 5 7 7-7 7" />
+          </svg>
+        </summary>
         <label
-          >Text to inspect<textarea
+          >Paste a passage<textarea
             id="paste"
             maxlength="4097"
           ></textarea></label
-        ><button id="manual">Inspect pasted text</button>
+        ><button class="solid" id="manual">Inspect pasted text</button>
       </details>
+      <p role="status" id="result"></p>
       <div id="safe" hidden>
-        <label
-          >Review the proposed copy<textarea
-            id="preview"
-            readonly
-          ></textarea></label
-        ><button id="copy">Copy reviewed text</button>
+        <details>
+          <summary>Source excerpt · matched values hidden</summary>
+          <p id="source"></p>
+        </details>
+        <label>Proposed copy<textarea id="preview" readonly></textarea></label>
+        <p>Review the masked values and the surrounding text before copying.</p>
+        <button class="solid" id="copy">Copy reviewed text</button>
       </div>
-      <small>Advisory scan · Selected text stays in Chrome</small>
     </main>
+    <footer>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 10h14v10H5zM8 10V7a4 4 0 0 1 8 0v3" />
+      </svg>
+      Scanned text stays in your browser<small
+        >AgentPermit AI · Advisory prompt protection</small
+      >
+    </footer>
   </body>
 </html>

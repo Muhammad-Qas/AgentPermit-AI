@@ -38,6 +38,7 @@ export type Audit = {
   score: number | null;
 };
 export type Review = {
+  execution: string;
   id: string;
   request_id: string;
   agent: string;

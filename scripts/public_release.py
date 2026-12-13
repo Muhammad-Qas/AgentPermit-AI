@@ -11,7 +11,7 @@ EVIDENCE = ROOT / "docs/evidence/engineering"
 GUARD = (
     "manifest.json", "guard.css", "inspect.js", "popup.html", "popup.js",
     "command.html", "command.js", "protect.js", "detect.js", "draft.js",
-    "companion.js", "selection.js",
+    "companion.js", "selection.js", "overview.js",
 )
 
 

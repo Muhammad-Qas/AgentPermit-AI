@@ -24,7 +24,7 @@ try {
     $env:AGENTPERMIT_ARTIFACT_DIR = Join-Path $project 'artifacts'
     if (!$env:AGENTPERMIT_DB_PATH) { $env:AGENTPERMIT_DB_PATH = Join-Path $project 'instance/exhibition.sqlite' }
     $health = Get-ExhibitionHealth
-    if ((Test-LocalPort) -and ($health.guard_version -ne 2 -or !$health.model_ready -or $health.mode -ne 'fictional localhost sandbox')) {
+    if ((Test-LocalPort) -and ($health.guard_protocol -ne 3 -or !$health.model_ready -or $health.mode -ne 'fictional localhost sandbox')) {
         throw 'Port 8000 is occupied by an incompatible service. Close it yourself and retry.'
     }
     $env:OLLAMA_HOST = '127.0.0.1:11434'
@@ -47,10 +47,10 @@ try {
         $service = Start-Process -FilePath $python -ArgumentList '-m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log' -WorkingDirectory $project -WindowStyle Hidden -PassThru
         for ($attempt = 0; $attempt -lt 30 -and !$service.HasExited; $attempt++) {
             $health = Get-ExhibitionHealth
-            if ($health.guard_version -eq 2 -and $health.model_ready) { break }
+            if ($health.guard_protocol -eq 3 -and $health.model_ready) { break }
             Start-Sleep -Milliseconds 500
         }
-        if ($service.HasExited -or $health.guard_version -ne 2 -or !$health.model_ready) {
+        if ($service.HasExited -or $health.guard_protocol -ne 3 -or !$health.model_ready) {
             if (!$service.HasExited) { $service.Kill() }
             throw 'The local gateway did not become ready. Check port 8000 and the Python setup.'
         }

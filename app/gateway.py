@@ -240,7 +240,7 @@ def review(db, token_hash, review_id, decision, model):
                 status = "APPROVED"
         receipt = json.loads(prior["receipt"])
         receipt.update(
-            execution=status,
+            execution="EXECUTED" if status == "APPROVED" else "NOT_EXECUTED",
             decision="ALLOW" if status == "APPROVED" else "BLOCK",
             reason="REVIEW_" + status,
             risk=risk,

@@ -157,7 +157,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
     def health():
         return {
             "status": "online",
-            **({} if public_demo else {"guard_version": 2}),
+            **({} if public_demo else {"guard_version": 2, "guard_protocol": 3}),
             "model_ready": app.state.risk.model is not None,
             "mode": "restricted public demonstration" if public_demo else "fictional localhost sandbox",
         }
@@ -239,27 +239,50 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
             with transaction(connection):
                 auth.identity(connection, token)
                 secret = secrets.token_urlsafe(32)
+                connection.execute("DELETE FROM guard_sessions WHERE parent=?", (token,))
                 connection.execute(
-                    "INSERT OR REPLACE INTO guard_sessions VALUES (?,?,?)",
+                    "INSERT OR REPLACE INTO guard_codes VALUES (?,?,?)",
                     (token, auth.token_digest(secret), time.time() + 600),
                 )
             return {"code": secret}
 
+        @app.post("/api/guard/connect")
+        def connect_guard(token=Depends(session), connection=Depends(db)):
+            with transaction(connection):
+                code = connection.execute("SELECT * FROM guard_codes WHERE digest=?", (token,)).fetchone()
+                if not code:
+                    raise HTTPException(401, "Pairing code invalid, replaced or already used.")
+                now = time.time()
+                if code["expires"] <= now:
+                    raise HTTPException(410, "Pairing code expired.")
+                parent = code["parent"]
+                auth.identity(connection, parent)
+                deadline = connection.execute("SELECT expires FROM sessions WHERE token_hash=?", (parent,)).fetchone()[0]
+                expires = min(now + 3600, deadline)
+                secret = secrets.token_urlsafe(32)
+                connection.execute("DELETE FROM guard_codes WHERE digest=?", (token,))
+                connection.execute("INSERT OR REPLACE INTO guard_sessions VALUES (?,?,?)",
+                                   (parent, auth.token_digest(secret), expires))
+                return {"token": secret, "expires": expires}
+
         @app.post("/api/guard/disconnect")
         def disconnect_guard(token=Depends(session), connection=Depends(db)):
-            auth.identity(connection, token)
-            connection.execute("DELETE FROM guard_sessions WHERE parent=?", (token,))
+            with transaction(connection):
+                auth.identity(connection, token)
+                connection.execute("DELETE FROM guard_codes WHERE parent=?", (token,))
+                connection.execute("DELETE FROM guard_sessions WHERE parent=?", (token,))
             return {"ok": True}
 
         @app.get("/api/guard/activity")
         def guard_activity(token=Depends(session), connection=Depends(db)):
             with transaction(connection):
                 binding = connection.execute(
-                    "SELECT parent,expires FROM guard_sessions WHERE digest=? AND expires>?",
-                    (token, time.time()),
+                    "SELECT parent,expires FROM guard_sessions WHERE digest=?", (token,),
                 ).fetchone()
                 if not binding:
-                    raise HTTPException(401, "Pair Guard from the local workspace.")
+                    raise HTTPException(401, "Connection revoked, replaced or unknown.")
+                if binding["expires"] <= time.time():
+                    raise HTTPException(410, "Guard session expired.")
                 actor = auth.identity(connection, binding["parent"])
                 pending_query = "SELECT count(*) FROM reviews WHERE project=? AND status='PENDING' AND expires>?"
                 params = [actor["project"], time.time()]
@@ -286,7 +309,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
         for item in items:
             item["action"] = json.loads(item["action"])
             receipt = json.loads(item.pop("receipt"))
-            item.update(reason=receipt["reason"], risk=receipt["risk"])
+            item.update(reason=receipt["reason"], risk=receipt["risk"], execution=receipt["execution"])
             if item["status"] == "PENDING" and item["expires"] <= time.time():
                 item["status"] = "EXPIRED"
         return items

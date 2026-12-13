@@ -91,7 +91,7 @@ test("Empty and editable selections are skipped before reading content", () => {
 });
 test("Redaction merges overlapping fictional secrets and suppresses incomplete previews", () => {
   const r = inspect("Contact user@example.test, api_key=sk-EXAMPLE0123456789.");
-  assert.equal(r.redacted, "Contact [REDACTED], [REDACTED]");
+  assert.equal(r.redacted, "Contact [REDACTED], api_key=[REDACTED]");
   assert.ok(r.findings.includes("Token-like value"));
   assert.equal(
     inspect("password=EXAMPLE " + "x".repeat(4100)).redacted,
@@ -102,6 +102,11 @@ test("Draft scanning requires exactly one supported visible composer", () => {
   const source = fs.readFileSync(path.join(extension, "draft.js"), "utf8");
   class TextArea {
     value = "fictional";
+    matches() { return true; }
+    closest() { return null; }
+    contains(e) { return e === this; }
+    checkVisibility() { return true; }
+    querySelectorAll() { return []; }
     getClientRects() {
       return [{}];
     }
