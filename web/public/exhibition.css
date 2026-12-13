@@ -1,0 +1,8 @@
+.exhibit { max-width: 54rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+.exhibit .head, .exhibit section { margin-bottom: 1.5rem; }
+.exhibit .primary { display: inline-block; text-decoration: none; }
+.exhibit details { padding: .8rem 0; }
+.exhibit summary { cursor: pointer; }
+.exhibit table { min-width: 0; width: 100%; }
+.exhibit td, .exhibit th { white-space: normal; padding: .5rem .35rem; }
+.mast a { color: white; }

@@ -1,0 +1,32 @@
+{
+  "model_version": "synthetic-v0.1",
+  "features": [
+    "requests_60s",
+    "denials_300s",
+    "unique_resources_300s",
+    "records_300s",
+    "records_requested",
+    "seconds_since_previous",
+    "new_category",
+    "is_export",
+    "is_internal"
+  ],
+  "threshold": 0.53,
+  "selected_model": "Random forest",
+  "sklearn_version": "1.8.0",
+  "python": "3.14.6",
+  "model_sha256": "687c9b9643b129c23cbb1559d680c345d8af996bb23968d057ea500a09f51d6a",
+  "dataset_sha256": "ecacf013fc0c60011c9606138871bcba04c406e93c435e50b23f6af0a596b40a",
+  "generated_utc": "2026-12-11T21:26:45.041877+00:00",
+  "training_medians": [
+    1.0,
+    0.0,
+    4.0,
+    16.0,
+    2.0,
+    28.0555579662323,
+    0.0,
+    0.0,
+    1.0
+  ]
+}

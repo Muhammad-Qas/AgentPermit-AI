@@ -11,6 +11,11 @@ artifacts/*.joblib
 artifacts/synthetic_features.csv
 artifacts/metadata.json
 test-results/
+*.sqlite
+*.sqlite-*
+*.db
+*.pem
+*.key
 starter/
 references/
 design/

@@ -11,7 +11,11 @@ from app.main import create_app
 
 
 def serve():
-    app = create_app(db_path=Path(sys.argv[1]))
+    if "--public" in sys.argv:
+        from scripts.public_release import MODEL
+        app = create_app(public_demo=True, artifact_path=MODEL)
+    else:
+        app = create_app(db_path=Path(sys.argv[1]))
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]

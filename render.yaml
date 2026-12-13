@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: agentpermit-ai
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install --only-binary=:all: -r requirements.txt && python -m scripts.public_release
+    startCommand: python -m scripts.serve_public
+    healthCheckPath: /ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.6"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"

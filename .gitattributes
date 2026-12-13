@@ -2,3 +2,5 @@
 *.png binary
 *.webm binary
 *.joblib binary
+*.zip binary
+deploy/model/metadata.json binary

@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import arena, auth, governance, investigation, trials
+from app.public_web import PublicBodyLimit, workspace
 from app.contracts import (
     Action,
     ArenaRun,
@@ -37,6 +38,8 @@ PUBLIC = ROOT / "web" / "public"
 
 
 def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo=False):
+    if os.getenv("RENDER") == "true":
+        public_demo = True
     if public_demo and db_path is not None:
         raise ValueError("The public demo requires a fresh private database.")
     db_path = db_path or os.getenv("AGENTPERMIT_DB_PATH") or ROOT / "instance" / "atlas.sqlite"
@@ -72,10 +75,11 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
     )
     hosts = ["127.0.0.1", "localhost"]
     if public_demo:
-        host = os.getenv("AGENTPERMIT_DEMO_HOST", "localhost")
+        host = os.getenv("RENDER_EXTERNAL_HOSTNAME", "") if os.getenv("RENDER") == "true" else os.getenv("AGENTPERMIT_DEMO_HOST", "localhost")
         if not re.fullmatch(r"[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*", host):
             raise ValueError("Set one explicit demo hostname.")
         hosts.append(host)
+        app.add_middleware(PublicBodyLimit)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
     inflight = {}
     activity_lock = Lock()
@@ -108,6 +112,9 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
+        if public_demo:
+            response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
             "connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
@@ -142,7 +149,7 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
         return {
             "status": "online",
             "model_ready": app.state.risk.model is not None,
-            "mode": "fictional localhost sandbox",
+            "mode": "restricted public demonstration" if public_demo else "fictional localhost sandbox",
         }
 
     @app.post("/api/login")
@@ -396,12 +403,19 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
     @app.get("/console")
     def console():
         if public_demo:
-            return HTMLResponse(
-                "<title>AgentPermit AI</title><main><h1>Local workspace</h1>"
-                "<p>Operator controls are available in the local exhibition.</p>"
-                "<a href='/#live-flow'>Try the isolated gateway demo</a></main>"
-            )
+            return HTMLResponse(workspace())
         return FileResponse(PUBLIC / "console.html")
+
+    if public_demo:
+        @app.get("/ready")
+        def public_readiness():
+            ready = app.state.risk.model is not None
+            return JSONResponse({"ready": ready}, status_code=200 if ready else 503,
+                                headers={"Cache-Control": "no-store"})
+
+        @app.get("/guard.zip")
+        def guard_download():
+            return FileResponse(ROOT / "deploy/agentpermit-guard.zip", filename="agentpermit-guard.zip")
 
     return app
 
