@@ -14,6 +14,10 @@ A static host can serve the homepage but cannot run this Python gateway or class
 
 ## Service contract
 
+### Railway
+
+For an existing Railway service, retain the public startup command and the `/ready` healthcheck. Under Settings → Networking → Public Networking, ensure a public domain is assigned to this service. The launcher uses Railway's injected `PORT` on an IPv6 socket that also accepts IPv4. The application accepts the assigned `RAILWAY_PUBLIC_DOMAIN` and Railway's exact healthcheck hostname. A missing or malformed domain prevents startup. Deploy the latest GitHub commit and check `/ready` on the assigned HTTPS origin before sharing. [Railway healthchecks](https://docs.railway.com/deployments/healthchecks)
+
 | Capability | Public demonstration | Local exhibition |
 | --- | --- | --- |
 | Homepage, About, team, Journey and Guard preview | Same accepted assets | Same accepted assets |

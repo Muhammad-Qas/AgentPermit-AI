@@ -17,6 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import arena, auth, governance, investigation, trials
 from app.public_web import PublicBodyLimit, workspace
+from app.platform_env import on_railway
 from app.contracts import (
     Action,
     ArenaRun,
@@ -38,7 +39,8 @@ PUBLIC = ROOT / "web" / "public"
 
 
 def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo=False):
-    if os.getenv("RENDER") == "true":
+    railway = on_railway()
+    if railway or os.getenv("RENDER") == "true":
         public_demo = True
     if public_demo and db_path is not None:
         raise ValueError("The public demo requires a fresh private database.")
@@ -76,7 +78,13 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
     hosts = ["127.0.0.1", "localhost"]
     if public_demo:
         host = os.getenv("RENDER_EXTERNAL_HOSTNAME", "") if os.getenv("RENDER") == "true" else os.getenv("AGENTPERMIT_DEMO_HOST", "localhost")
-        if not re.fullmatch(r"[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*", host):
+        if railway:
+            host = os.getenv("RAILWAY_PUBLIC_DOMAIN", "")
+            hosts = ["healthcheck.railway.app"]
+        if len(host) > 253 or not all(
+            re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", label)
+            for label in host.split(".")
+        ):
             raise ValueError("Set one explicit demo hostname.")
         hosts.append(host)
         app.add_middleware(PublicBodyLimit)

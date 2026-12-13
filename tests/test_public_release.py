@@ -24,6 +24,43 @@ def test_cloud_requires_assigned_host(monkeypatch):
         assert c.get("/openapi.json").status_code == 404
 
 
+def test_railway_public_mode(monkeypatch):
+    domain = "agentpermit-test.up.railway.app"
+    monkeypatch.setenv("RAILWAY_SERVICE_ID", "fixture")
+    monkeypatch.delenv("RAILWAY_PUBLIC_DOMAIN", raising=False)
+    with pytest.raises(ValueError):
+        create_app()
+    monkeypatch.setenv("RAILWAY_PUBLIC_DOMAIN", "*.up.railway.app")
+    with pytest.raises(ValueError):
+        create_app()
+    monkeypatch.setenv("RAILWAY_PUBLIC_DOMAIN", domain)
+    with TestClient(create_app(artifact_path=MODEL), base_url="https://" + domain) as c:
+        for host in (domain, "healthcheck.railway.app"):
+            assert c.get("/ready", headers={"Host": host}).json() == {"ready": True}
+        assert c.get("/ready", headers={"Host": "other.up.railway.app"}).status_code == 400
+        assert c.get("/api/governance", headers=login(c)).status_code == 403
+        session = login(c)
+        assert c.post("/api/explore/normal", headers=session).is_success
+        assert c.post("/api/logout", headers=session).is_success
+        assert c.post("/api/explore/normal", headers=session).status_code == 401
+
+
+def test_railway_listener(monkeypatch):
+    from unittest.mock import MagicMock
+    from scripts import serve_public
+
+    monkeypatch.setenv("RAILWAY_SERVICE_ID", "fixture")
+    monkeypatch.setenv("PORT", "7241")
+    listener, server = MagicMock(), MagicMock()
+    monkeypatch.setattr(serve_public.socket, "create_server", listener)
+    monkeypatch.setattr(serve_public.uvicorn, "Server", server)
+    serve_public.main()
+    listener.assert_called_once_with(("::", 7241), family=serve_public.socket.AF_INET6, dualstack_ipv6=True)
+    config = server.call_args.args[0]
+    assert config.app == "app.public_demo:app" and not config.proxy_headers
+    server.return_value.run.assert_called_once_with(sockets=[listener.return_value.__enter__.return_value])
+
+
 def test_cloud_visitors_and_public_evidence():
     verify()
     with TestClient(create_app(public_demo=True, artifact_path=MODEL), base_url="http://localhost") as c:
