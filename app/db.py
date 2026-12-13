@@ -23,6 +23,10 @@ CREATE TABLE IF NOT EXISTS agent_registry (
     user_id TEXT PRIMARY KEY REFERENCES users(id), owner TEXT NOT NULL REFERENCES users(id),
     label TEXT NOT NULL, status TEXT NOT NULL, managed INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS guard_sessions (
+    parent TEXT PRIMARY KEY REFERENCES sessions(token_hash) ON DELETE CASCADE,
+    digest TEXT UNIQUE NOT NULL, expires REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS grants (
     id TEXT PRIMARY KEY, agent TEXT NOT NULL, task_id TEXT NOT NULL, resource_id TEXT NOT NULL REFERENCES resources(id),
     tool TEXT NOT NULL, expires REAL NOT NULL, revoked INTEGER NOT NULL DEFAULT 0

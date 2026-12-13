@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import secrets
 import tempfile
 import time
 from contextlib import asynccontextmanager, closing
@@ -29,7 +30,7 @@ from app.contracts import (
     Registration,
     Review,
 )
-from app.db import connect, initialize, seed
+from app.db import connect, initialize, seed, transaction
 from app.gateway import handle, review
 from app.policy import POLICY_VERSION, REQUEST_LIMIT, ROLE_TOOLS
 from app.risk import LABELS, RiskModel
@@ -231,6 +232,37 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
             )
         return [dict(row) for row in rows]
 
+    if not public_demo:
+        @app.post("/api/guard/pair")
+        def pair_guard(token=Depends(session), connection=Depends(db)):
+            with transaction(connection):
+                auth.identity(connection, token)
+                secret = secrets.token_urlsafe(32)
+                connection.execute(
+                    "INSERT OR REPLACE INTO guard_sessions VALUES (?,?,?)",
+                    (token, auth.token_digest(secret), time.time() + 600),
+                )
+            return {"code": secret}
+
+        @app.post("/api/guard/disconnect")
+        def disconnect_guard(token=Depends(session), connection=Depends(db)):
+            auth.identity(connection, token)
+            connection.execute("DELETE FROM guard_sessions WHERE parent=?", (token,))
+            return {"ok": True}
+
+        @app.get("/api/guard/activity")
+        def guard_activity(token=Depends(session), connection=Depends(db)):
+            with transaction(connection):
+                binding = connection.execute(
+                    "SELECT parent,expires FROM guard_sessions WHERE digest=? AND expires>?",
+                    (token, time.time()),
+                ).fetchone()
+                if not binding:
+                    raise HTTPException(401, "Pair Guard from the local workspace.")
+                actor = auth.identity(connection, binding["parent"])
+                return {"agent": actor["agent"], "role": actor["role"], "project": actor["project"],
+                        "expires": binding["expires"], "events": audit(actor, connection)[:40]}
+
     @app.get("/api/reviews")
     def reviews(user=Depends(current), connection=Depends(db)):
         if user["role"] != "REVIEWER":
@@ -421,9 +453,9 @@ def create_app(db_path=None, artifact_path=None, risk_model=None, *, public_demo
             return JSONResponse({"ready": ready}, status_code=200 if ready else 503,
                                 headers={"Cache-Control": "no-store"})
 
-        @app.get("/guard.zip")
-        def guard_download():
-            return FileResponse(ROOT / "deploy/agentpermit-guard.zip", filename="agentpermit-guard.zip")
+    @app.get("/guard.zip")
+    def guard_download():
+        return FileResponse(ROOT / "deploy/agentpermit-guard.zip", filename="agentpermit-guard.zip")
 
     return app
 
