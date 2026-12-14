@@ -11,6 +11,7 @@ function show(report) {
   preview("");
   if (report?.status !== "scanned") {
     const reasons = {
+      injection: "Chrome could not run the draft scanner on this tab. Open Guard from the toolbar on the chat tab and try again.",
       empty: "No unsent text to inspect.",
       long: "Use a passage of 4,096 characters or fewer.",
       unsupported:
@@ -72,9 +73,9 @@ get("draft").onclick = async () => {
       target: { tabId: tab.id },
       files: ["detect.js", "draft.js"],
     });
-    show(frame.result);
+    show(frame?.result ?? {status: "injection"});
   } catch {
-    show(null);
+    show({status: "injection"});
   }
 };
 get("copy").onclick = async () => {

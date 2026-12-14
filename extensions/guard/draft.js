@@ -52,6 +52,26 @@
         for (const editor of node.shadowRoot.querySelectorAll(editable))
           add(editor);
     }
+    if (!candidates.size && location.hostname === "chatgpt.com") {
+      // The user may have a provider variant without stable composer selectors.
+      // Corroborate the focused editing host with its local send control.
+      const focus = document.activeElement;
+      if (focus?.tagName === "DIV" && focus.isContentEditable &&
+          !focus.closest("dialog,[role=dialog],nav,aside,[role=search]")) {
+        let group = focus.parentElement;
+        const send = 'button[data-testid="send-button"],button[aria-label="Send prompt" i],button[aria-label="Send message" i],button[aria-label="Send" i]';
+        for (let depth = 0; group && depth < 7; depth++, group = group.parentElement) {
+          if (group.matches("main,body,html,article,[role=main],[role=log],[data-message-author-role]")) break;
+          const buttons = [...group.querySelectorAll(send)].filter(b => b.checkVisibility());
+          if (buttons.length === 1 && !focus.contains(buttons[0])) {
+            const peers = [...group.querySelectorAll(editable)].filter(e =>
+              e !== focus && !focus.contains(e) && e.checkVisibility());
+            if (!peers.length) add(focus);
+            break;
+          }
+        }
+      }
+    }
     if (!candidates.size) {
       for (const editor of document.querySelectorAll(editable)) {
         const hint = [

@@ -169,3 +169,29 @@ test("Opening the popup never queries the tab until the scan button is clicked",
   assert.equal(injections, 1);
   assert.match(result.textContent, /Select a passage/);
 });
+
+test("ChatGPT focus fallback refuses unrelated, ambiguous and transcript editors before reading text", async () => {
+  const source = fs.readFileSync(path.join(extension, "draft.js"), "utf8");
+  for (const scenario of ["no send control", "second editor", "transcript"]) {
+    const button = {checkVisibility: () => true};
+    const peer = {checkVisibility: () => true};
+    const focus = {
+      tagName: "DIV", isContentEditable: true, matches: () => true,
+      contains: () => false, checkVisibility: () => true, getClientRects: () => [{}],
+      closest: selector => scenario === "transcript" && selector.includes("[role='log']") ? {} : null,
+      get innerText() { throw Error("An unconfirmed editor was read"); }
+    };
+    focus.parentElement = {
+      matches: () => false,
+      querySelectorAll: selector => selector.startsWith("button")
+        ? (scenario === "no send control" ? [] : [button])
+        : (scenario === "second editor" ? [focus,peer] : [focus])
+    };
+    const report = await vm.runInNewContext(source, {
+      document: {activeElement: focus,querySelectorAll: () => []},
+      location: {protocol:"https:",hostname:"chatgpt.com"},
+      setTimeout: fn => fn()
+    });
+    assert.equal(report.status,"unavailable",scenario);
+  }
+});

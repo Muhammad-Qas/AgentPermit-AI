@@ -118,7 +118,7 @@ for (const fixture of site ? [null] : [null, ...Object.keys(origins)])
       } else if (fixture) {
         const draft = "Contact lab@example.test for the fictional meeting.";
         const editor = {
-          chatgpt: '<textarea aria-label="Message ChatGPT">' + draft + "</textarea>",
+          chatgpt: '<form><div contenteditable="true" role="textbox">Guard test lab@example.test</div><button aria-label="Send prompt" type="submit">Send</button></form>',
           claude:
             '<div contenteditable="plaintext-only" data-testid="chat-input"><p>' +
             draft +
@@ -250,18 +250,20 @@ for (const fixture of site ? [null] : [null, ...Object.keys(origins)])
       assert.match(result, /External transfer language/);
       assert.ok(!result.includes("fictional summary"));
       if (fixture) {
-        await read("document.querySelector('#draft').click()");
+        if (fixture === "chatgpt") await page.locator("[contenteditable]").evaluate(e=>e.focus());
+          await read("document.querySelector('#draft').click()");
         let masked;
         for (let attempt = 0; attempt < 40 && !masked; attempt++) {
           await delay(100);
           masked = await read("document.querySelector('#preview').value");
         }
-        assert.equal(masked, "Contact [REDACTED] for the fictional meeting.");
+        assert.equal(masked, fixture === "chatgpt" ? "Guard test [REDACTED]" : "Contact [REDACTED] for the fictional meeting.");
+          assert.match(await read("document.querySelector('#result').textContent"), /Email address/);
         assert.equal(
           await page
             .locator("textarea,[contenteditable]")
             .evaluate((el) => el.value ?? el.innerText),
-          "Contact lab@example.test for the fictional meeting.",
+          fixture === "chatgpt" ? "Guard test lab@example.test" : "Contact lab@example.test for the fictional meeting.",
         );
         await read("document.querySelector('#companion').click()");
         await page.locator("aside").waitFor({ timeout: 4000 });
