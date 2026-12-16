@@ -34,3 +34,5 @@
 | 2026-12-13 | Request the optional IPv4 loopback host permission at pairing and confine connections to port 8000 with CSP. | Chrome host patterns cover ports. The fixed endpoint, no redirects and separate network-disabled scanner keep the monitoring channel narrow. |
 | 2026-12-13 | Keep browser detection deterministic, bounded and user-initiated. | Explainable patterns improve coverage on fictional secrets and identifiers. Challenge results retain the missed passphrase, missed sharing instruction and benign false alarm. |
 | 2026-12-13 | Keep exhibition development on a local branch and give it a dedicated fictional database. | The private deployment branch stays at its prior release. Rehearsals can restart independently of historical workspace records. |
+
+| 2026-12-16 | Publish a private practice branch and licensed distribution archives. | Team members can rehearse using the prebuilt website and checksum-verified assets. MIT applies to original project software. Bundled notices and portrait terms remain separate. |

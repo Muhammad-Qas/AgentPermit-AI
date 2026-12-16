@@ -4,3 +4,5 @@
 *.joblib binary
 *.zip binary
 deploy/model/metadata.json binary
+deploy/model/synthetic_features.csv binary
+artifacts/metrics.json binary

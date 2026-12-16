@@ -118,3 +118,13 @@ The full handoff contains the measured detector comparison, lab and Arena result
 ## Final exhibition release · December 14, 2026
 
 Local tag exhibition-final-2.0.3 closes F.3. The original exhibition database is active. The private signed-in ChatGPT draft test remains a documented limitation. Use the [release handoff and verification record](exhibition-final.md).
+
+
+## 2026-12-16 | Private team distribution
+
+The publication branch includes the two recorded demos, five-person rehearsal guide, verified Windows setup, compiled site, frozen model inputs and Guard download. The owner authorized the MIT notice and private team release. The presenter confirmed the focused signed-in ChatGPT draft produced an Email address finding and a redacted preview while remaining unsent.
+
+Both distribution archives passed CRC and SHA-256 checks. The Windows archive contains 75 files and the standalone Guard archive contains 14, including its MIT license. The extracted app used the prior clean-install Python environment, an isolated database and port 63631. Its health endpoint reported model readiness. The homepage, About, console and compiled sidebar asset returned successfully. The SDK received ALLOW for an assigned read, BLOCK for an external export and REVIEW for a burst. Earlier exhibition evidence covers the launcher on port 8000. This packaging check used a separate port.
+
+Backend regression recorded 90 passes with one Starlette test-client deprecation warning. The focused Guard suites recorded 10 passes. The prepublication scan checked 827 reachable Git objects and 1,008 blob, worktree and nested archive entries for selected credential signatures, private configuration filenames and database headers. There were zero matches. Private access remains appropriate for team rehearsal. Historical lab results retain their original limitations.
+Chrome opened Evaluation arena through the packaged workspace sidebar at 1440 px and 390 px after signing in to a separate disposable workspace.
